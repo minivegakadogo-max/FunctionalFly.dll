@@ -27,26 +27,36 @@ public final class WorldOverlayRenderer {
         }
 
         var manager = AtmosphereClient.getInstance().moduleManager();
-        List<Line> lines = new ArrayList<>();
+        List<Line> visibleEsp = new ArrayList<>();
+        List<Line> throughWallEsp = new ArrayList<>();
+        List<Line> xrayLines = new ArrayList<>();
 
         ESPModule esp = manager.getModule(ESPModule.class);
         if (esp != null) {
-            esp.appendLines(client, lines);
+            esp.appendLines(client, visibleEsp, throughWallEsp);
         }
 
         XRayModule xray = manager.getModule(XRayModule.class);
         if (xray != null) {
-            xray.appendLines(lines);
+            xray.appendLines(xrayLines);
         }
 
-        if (lines.isEmpty()) {
-            return;
+        if (!visibleEsp.isEmpty()) {
+            submit(context, visibleEsp, false);
         }
+        if (!throughWallEsp.isEmpty()) {
+            submit(context, throughWallEsp, true);
+        }
+        if (!xrayLines.isEmpty()) {
+            submit(context, xrayLines, true);
+        }
+    }
 
+    private static void submit(LevelRenderContext context, List<Line> lines, boolean onTop) {
         context.submitNodeCollector().submitGizmoPrimitives(
                 new Group(false, lines, List.of(), List.of(), List.of(), List.of()),
                 context.levelState().cameraRenderState,
-                false
+                onTop
         );
     }
 }
