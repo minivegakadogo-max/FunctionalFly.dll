@@ -2,17 +2,27 @@ package com.ejemplo.atmospherebase.module;
 
 import net.minecraft.client.Minecraft;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 public abstract class Module {
     private final String name;
     private final String description;
     private final Category category;
+    private final List<Setting<?>> settings = new ArrayList<>();
     private boolean enabled;
 
     protected Module(String name, String description, Category category, boolean enabled) {
-        this.name = name;
-        this.description = description;
-        this.category = category;
+        this.name = Objects.requireNonNull(name);
+        this.description = Objects.requireNonNull(description);
+        this.category = Objects.requireNonNull(category);
         this.enabled = enabled;
+    }
+
+    protected final <T extends Setting<?>> T add(T setting) {
+        settings.add(Objects.requireNonNull(setting));
+        return setting;
     }
 
     public final void toggle() {
@@ -58,5 +68,13 @@ public abstract class Module {
 
     public final boolean isEnabled() {
         return enabled;
+    }
+
+    public final List<Setting<?>> settings() {
+        return List.copyOf(settings);
+    }
+
+    public String suffix() {
+        return "";
     }
 }
