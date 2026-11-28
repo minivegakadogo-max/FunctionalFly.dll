@@ -47,6 +47,10 @@ public final class KillAuraModule extends ClientModule {
         player.setXRot(pitch);
 
         client.gameMode.attack(player, target);
-        player.swing(InteractionHand.MAIN_HAND);
+        player.swing(
+                InteractionHand.MAIN_HAND,
+                player.getItemInHand(InteractionHand.MAIN_HAND).getInteractAnimation(),
+                false
+        );
     }
 }
