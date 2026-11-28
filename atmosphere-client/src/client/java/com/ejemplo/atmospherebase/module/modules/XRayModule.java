@@ -37,6 +37,8 @@ public final class XRayModule extends Module {
     private final BooleanSetting ancientDebris = add(new BooleanSetting("Ancient Debris", true));
 
     private final List<OreSpot> scanBuffer = new ArrayList<>();
+    private final Map<String, Integer> scanCounts = new HashMap<>();
+    private final BlockPos.MutableBlockPos scanCursor = new BlockPos.MutableBlockPos();
     private volatile List<OreSpot> spots = List.of();
 
     private Object scanLevel;
@@ -102,40 +104,31 @@ public final class XRayModule extends Module {
         scanColumn = 0;
         columnsSincePublish = 0;
         scanBuffer.clear();
+        scanCounts.clear();
         spots = List.of();
     }
 
     private void scanColumn(int columnIndex) {
         int x = scanCenterX - scanRadius + columnIndex % scanWidth;
         int z = scanCenterZ - scanRadius + columnIndex / scanWidth;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        scanCursor.set(x, scanMinY, z);
 
-        cursor.set(x, Math.max(scanMinY, Math.min(scanMaxY - 1, scanMinY)), z);
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || !client.level.hasChunkAt(cursor)) {
+        if (client.level == null || !client.level.hasChunkAt(scanCursor)) {
             return;
         }
 
-        Map<String, Integer> counts = countTypesInBuffer();
         for (int y = scanMinY; y < scanMaxY; y++) {
-            cursor.set(x, y, z);
-            Block block = client.level.getBlockState(cursor).getBlock();
+            scanCursor.set(x, y, z);
+            Block block = client.level.getBlockState(scanCursor).getBlock();
             Ore ore = oreOf(block);
-            if (ore == null || counts.getOrDefault(ore.type(), 0) >= PER_ORE_LIMIT) {
+            if (ore == null || scanCounts.getOrDefault(ore.type(), 0) >= PER_ORE_LIMIT) {
                 continue;
             }
 
-            counts.merge(ore.type(), 1, Integer::sum);
-            scanBuffer.add(new OreSpot(cursor.immutable(), ore.color(), ore.type()));
+            scanCounts.merge(ore.type(), 1, Integer::sum);
+            scanBuffer.add(new OreSpot(scanCursor.immutable(), ore.color(), ore.type()));
         }
-    }
-
-    private Map<String, Integer> countTypesInBuffer() {
-        Map<String, Integer> counts = new HashMap<>();
-        for (OreSpot spot : scanBuffer) {
-            counts.merge(spot.type(), 1, Integer::sum);
-        }
-        return counts;
     }
 
     public void appendLines(Minecraft client, List<Line> lines) {
@@ -153,6 +146,7 @@ public final class XRayModule extends Module {
 
     private void clearScanState() {
         scanBuffer.clear();
+        scanCounts.clear();
         spots = List.of();
         scanLevel = null;
         scanRadius = -1;
