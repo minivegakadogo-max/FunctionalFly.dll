@@ -7,6 +7,7 @@ import com.ejemplo.atmospherebase.module.modules.ESPModule;
 import com.ejemplo.atmospherebase.module.modules.FlyModule;
 import com.ejemplo.atmospherebase.module.modules.HudModule;
 import com.ejemplo.atmospherebase.module.modules.KillAuraModule;
+import com.ejemplo.atmospherebase.module.modules.NoFallModule;
 import com.ejemplo.atmospherebase.module.modules.SeedModule;
 import com.ejemplo.atmospherebase.module.modules.SessionStatsModule;
 import com.ejemplo.atmospherebase.module.modules.XRayModule;
@@ -20,6 +21,7 @@ public final class ModuleManager {
             new KillAuraModule(),
             new FlyModule(),
             new AutoSprintModule(),
+            new NoFallModule(),
             new AutoEatModule(),
             new ESPModule(),
             new XRayModule(),

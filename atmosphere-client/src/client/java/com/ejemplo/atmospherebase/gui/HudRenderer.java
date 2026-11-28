@@ -15,6 +15,7 @@ import java.util.Locale;
 public final class HudRenderer {
     private static final int NAVY = 0xE5092038;
     private static final int BLUE = 0xFF279DEB;
+    private static final int ROYAL_BLUE = 0xFF355FC9;
     private static final int LIGHT_BLUE = 0xFF8ED7FF;
 
     private HudRenderer() {
@@ -76,7 +77,7 @@ public final class HudRenderer {
     ) {
         int width = client.font.width(text);
         graphics.fill(x - 5, y - 3, x + width + 5, y + 13, NAVY);
-        graphics.fill(x - 5, y - 3, x - 3, y + 13, BLUE);
+        graphics.fill(x - 5, y - 3, x - 3, y + 13, ROYAL_BLUE);
         graphics.text(client.font, text, x, y, color, true);
     }
 
@@ -91,6 +92,7 @@ public final class HudRenderer {
         int titleWidth = client.font.width(title);
         graphics.fill(screenWidth - titleWidth - 18, y - 3, screenWidth - 6, y + 15, NAVY);
         graphics.fill(screenWidth - 8, y - 3, screenWidth - 6, y + 15, BLUE);
+        graphics.fill(screenWidth - 6, y - 3, screenWidth - 4, y + 15, ROYAL_BLUE);
         graphics.text(client.font, title, screenWidth - titleWidth - 14, y, LIGHT_BLUE, true);
         y += 21;
 
@@ -100,7 +102,7 @@ public final class HudRenderer {
             int width = client.font.width(label);
             int x = screenWidth - width - 14;
             graphics.fill(x - 4, y - 2, screenWidth - 6, y + 12, NAVY);
-            graphics.fill(screenWidth - 8, y - 2, screenWidth - 6, y + 12, BLUE);
+            graphics.fill(screenWidth - 8, y - 2, screenWidth - 6, y + 12, ROYAL_BLUE);
             graphics.text(client.font, label, x, y, 0xFFFFFFFF, true);
             y += 15;
         }
