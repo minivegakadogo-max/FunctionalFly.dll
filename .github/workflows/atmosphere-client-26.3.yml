@@ -3,6 +3,7 @@ name: Build PrimeClient 26.3
 on:
   push:
     branches:
+      - prime-client-2.2-esp-reach-xray
       - prime-client-v2-nofall
       - prime-client-v2
       - main
@@ -46,6 +47,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: prime-client-26.3
-          path: atmosphere-client/build/libs/prime-client-2.1.0.jar
+          path: atmosphere-client/build/libs/prime-client-2.2.0.jar
           if-no-files-found: error
           retention-days: 30
