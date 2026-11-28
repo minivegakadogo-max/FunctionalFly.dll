@@ -27,32 +27,36 @@ public final class WorldOverlayRenderer {
         }
 
         var manager = AtmosphereClient.getInstance().moduleManager();
-        var camera = context.levelState().cameraRenderState;
+        List<Line> visibleEsp = new ArrayList<>();
+        List<Line> throughWallEsp = new ArrayList<>();
+        List<Line> xrayLines = new ArrayList<>();
 
         ESPModule esp = manager.getModule(ESPModule.class);
-        if (esp != null && esp.isEnabled()) {
-            List<Line> espLines = new ArrayList<>();
-            esp.appendLines(client, espLines);
-            if (!espLines.isEmpty()) {
-                context.submitNodeCollector().submitGizmoPrimitives(
-                        new Group(false, espLines, List.of(), List.of(), List.of(), List.of()),
-                        camera,
-                        esp.renderThroughWalls()
-                );
-            }
+        if (esp != null) {
+            esp.appendLines(client, visibleEsp, throughWallEsp);
         }
 
         XRayModule xray = manager.getModule(XRayModule.class);
-        if (xray != null && xray.isEnabled()) {
-            List<Line> oreLines = new ArrayList<>();
-            xray.appendLines(oreLines);
-            if (!oreLines.isEmpty()) {
-                context.submitNodeCollector().submitGizmoPrimitives(
-                        new Group(false, oreLines, List.of(), List.of(), List.of(), List.of()),
-                        camera,
-                        true
-                );
-            }
+        if (xray != null) {
+            xray.appendLines(xrayLines);
         }
+
+        if (!visibleEsp.isEmpty()) {
+            submit(context, visibleEsp, false);
+        }
+        if (!throughWallEsp.isEmpty()) {
+            submit(context, throughWallEsp, true);
+        }
+        if (!xrayLines.isEmpty()) {
+            submit(context, xrayLines, true);
+        }
+    }
+
+    private static void submit(LevelRenderContext context, List<Line> lines, boolean onTop) {
+        context.submitNodeCollector().submitGizmoPrimitives(
+                new Group(false, lines, List.of(), List.of(), List.of(), List.of()),
+                context.levelState().cameraRenderState,
+                onTop
+        );
     }
 }
