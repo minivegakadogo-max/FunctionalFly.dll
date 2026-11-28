@@ -19,9 +19,14 @@ public final class ESPModule extends Module {
     private final BooleanSetting players = add(new BooleanSetting("Players", true));
     private final BooleanSetting mobs = add(new BooleanSetting("Mobs", false));
     private final BooleanSetting invisible = add(new BooleanSetting("Invisible", false));
+    private final BooleanSetting throughWalls = add(new BooleanSetting("Through Walls", true));
 
     public ESPModule() {
-        super("ESP", "Renders independent 3D entity boxes through walls.", Category.VISUAL, false);
+        super("ESP", "Renders independent 3D entity boxes, with optional always-on-top visibility.", Category.VISUAL, false);
+    }
+
+    public boolean renderThroughWalls() {
+        return throughWalls.isOn();
     }
 
     public void appendLines(Minecraft client, List<Line> lines) {
