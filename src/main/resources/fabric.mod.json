@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "giga_fly",
+  "version": "${version}",
+  "name": "Giga Fly Menu",
+  "description": "A Survival flight menu for single-player worlds.",
+  "authors": ["Giga"],
+  "environment": "*",
+  "mixins": ["giga_fly.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "0.166.2+26.3"
+  },
+  "entrypoints": {
+    "client": ["com.giga.fly.client.GigaFlyClient"]
+  }
+}
