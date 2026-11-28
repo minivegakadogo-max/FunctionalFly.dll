@@ -1,6 +1,6 @@
 # PrimeClient — Minecraft Java 26.3 / Fabric
 
-PrimeClient is a client-side Fabric mod for Minecraft Java 26.3. It replaces the former Atmosphere Client branding with a dark navy and bright-blue interface.
+PrimeClient is a client-side Fabric mod for Minecraft Java 26.3 with a dark navy, blue, royal-blue and light-blue interface.
 
 ## ClickGUI
 
@@ -12,8 +12,6 @@ PrimeClient is a client-side Fabric mod for Minecraft Java 26.3. It replaces the
 - Click and drag number-setting bars to adjust values.
 - Press **Escape** to close the menu.
 
-The panel positions are remembered while the current game process is running.
-
 ## Modules
 
 ### Combat
@@ -22,13 +20,14 @@ The panel positions are remembered while the current game process is running.
 ### Movement
 - **Fly:** uses the normal flight ability state. A multiplayer server can still deny or reset flight.
 - **Auto Sprint:** sprint while moving forward and not sneaking.
+- **NoFall:** resets fall distance for the integrated single-player server when falling past the configurable threshold. Remote multiplayer servers calculate fall damage on their own server and are not changed by this client-only module.
 
 ### Player
 - **AutoEat:** selects the most nourishing food in the hotbar when hunger reaches the configurable threshold.
 
 ### Visual
-- **ESP:** 3D player/mob boxes rendered by the 26.3 level-render gizmo phase, rather than mutating entity glow metadata.
-- **XRay:** scans already-loaded nearby chunks and draws ore outlines through terrain. Radius and ore filters are configurable. It does not force-load chunks or alter blocks.
+- **ESP:** 3D player/mob boxes rendered by the 26.3 level-render gizmo phase.
+- **XRay:** scans already-loaded nearby chunks and draws ore outlines through terrain. Radius and ore filters are configurable.
 - **ArrayList HUD**, **Coordinates**, and **Session Stats**.
 
 ### Misc
@@ -41,7 +40,7 @@ The panel positions are remembered while the current game process is running.
 - Fabric API compatible with Minecraft **26.3**.
 - Java **25**.
 
-The client does not bypass server authority. KillAura remains subject to server-side reach, line-of-sight, attack cooldown and anti-cheat checks. Fly cannot grant survival flight on a remote server that does not permit it. ESP and XRay can only display entities and blocks already present in the client world.
+The client does not bypass server authority. KillAura remains subject to server-side reach, line-of-sight, attack cooldown and anti-cheat checks. Fly and NoFall cannot override remote server rules. ESP and XRay can only display entities and blocks already present in the client world.
 
 ## Build
 
@@ -55,7 +54,7 @@ gradle --no-daemon clean build
 
 The compiled mod is written to:
 
-`build/libs/prime-client-2.0.0.jar`
+`build/libs/prime-client-2.1.0.jar`
 
 GitHub Actions also builds the project and uploads an artifact named `prime-client-26.3`.
 
@@ -64,7 +63,7 @@ GitHub Actions also builds the project and uploads an artifact named `prime-clie
 1. Install Minecraft Java 26.3.
 2. Install Fabric Loader for Minecraft 26.3.
 3. Put a compatible Fabric API 26.3 jar in `.minecraft/mods`.
-4. Copy `prime-client-2.0.0.jar` into `.minecraft/mods`.
+4. Copy `prime-client-2.1.0.jar` into `.minecraft/mods`.
 5. Launch the Fabric 26.3 profile.
 6. Press **Right Shift** to open PrimeClient.
 
