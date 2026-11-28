@@ -13,6 +13,10 @@ import java.util.List;
 import java.util.Locale;
 
 public final class HudRenderer {
+    private static final int NAVY = 0xE5092038;
+    private static final int BLUE = 0xFF279DEB;
+    private static final int LIGHT_BLUE = 0xFF8ED7FF;
+
     private HudRenderer() {
     }
 
@@ -38,7 +42,7 @@ public final class HudRenderer {
                     client.player.getY(),
                     client.player.getZ()
             );
-            drawPanel(graphics, client, coordinates, 7, screenHeight - 22, 0xFFE5E0FF);
+            drawPanel(graphics, client, coordinates, 7, screenHeight - 22, 0xFFFFFFFF);
         }
 
         if (manager.isEnabled(SessionStatsModule.class)) {
@@ -50,7 +54,7 @@ public final class HudRenderer {
                     (elapsed % 3600) / 60,
                     elapsed % 60
             );
-            drawPanel(graphics, client, timer, screenWidth - client.font.width(timer) - 13, 8, 0xFFE5E0FF);
+            drawPanel(graphics, client, timer, screenWidth - client.font.width(timer) - 13, 8, LIGHT_BLUE);
         }
 
         if (manager.isEnabled(SeedModule.class)) {
@@ -71,8 +75,8 @@ public final class HudRenderer {
             int color
     ) {
         int width = client.font.width(text);
-        graphics.fill(x - 5, y - 3, x + width + 5, y + 13, 0xB914141D);
-        graphics.fill(x - 5, y - 3, x - 3, y + 13, 0xFF8A7CFF);
+        graphics.fill(x - 5, y - 3, x + width + 5, y + 13, NAVY);
+        graphics.fill(x - 5, y - 3, x - 3, y + 13, BLUE);
         graphics.text(client.font, text, x, y, color, true);
     }
 
@@ -83,20 +87,21 @@ public final class HudRenderer {
             int screenWidth
     ) {
         int y = 8;
-        String title = "ATMOSPHERE";
+        String title = "PRIMECLIENT";
         int titleWidth = client.font.width(title);
-        graphics.fill(screenWidth - titleWidth - 18, y - 3, screenWidth - 6, y + 15, 0xD914141D);
-        graphics.fill(screenWidth - 8, y - 3, screenWidth - 6, y + 15, 0xFF8A7CFF);
-        graphics.text(client.font, title, screenWidth - titleWidth - 14, y, 0xFFE5E0FF, true);
+        graphics.fill(screenWidth - titleWidth - 18, y - 3, screenWidth - 6, y + 15, NAVY);
+        graphics.fill(screenWidth - 8, y - 3, screenWidth - 6, y + 15, BLUE);
+        graphics.text(client.font, title, screenWidth - titleWidth - 14, y, LIGHT_BLUE, true);
         y += 21;
 
         for (Module module : enabled) {
-            String name = module.name();
-            int width = client.font.width(name);
+            String suffix = module.suffix();
+            String label = suffix.isEmpty() ? module.name() : module.name() + " " + suffix;
+            int width = client.font.width(label);
             int x = screenWidth - width - 14;
-            graphics.fill(x - 4, y - 2, screenWidth - 6, y + 12, 0xA914141D);
-            graphics.fill(screenWidth - 8, y - 2, screenWidth - 6, y + 12, 0xFF8A7CFF);
-            graphics.text(client.font, name, x, y, 0xFFFFFFFF, true);
+            graphics.fill(x - 4, y - 2, screenWidth - 6, y + 12, NAVY);
+            graphics.fill(screenWidth - 8, y - 2, screenWidth - 6, y + 12, BLUE);
+            graphics.text(client.font, label, x, y, 0xFFFFFFFF, true);
             y += 15;
         }
     }
