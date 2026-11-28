@@ -26,9 +26,12 @@ public final class AtmosphereScreen extends Screen {
     private static final int MODULE_HEIGHT = 17;
     private static final int TOP = 40;
     private static final int PANEL = 0xE50A1E33;
-    private static final int PANEL_HEADER = 0xF00D2947;
+    private static final int PANEL_HEADER = 0xF0143760;
     private static final int BLUE = 0xFF1989D6;
+    private static final int ROYAL_BLUE = 0xFF355FC9;
+    private static final int ROYAL_BLUE_HOVER = 0xFF4779E8;
     private static final int BLUE_LIGHT = 0xFF45BCFF;
+    private static final int SETTINGS_BLUE = 0xE4143154;
     private static final Map<Category, PanelPosition> POSITIONS = new EnumMap<>(Category.class);
 
     private final ModuleManager manager;
@@ -71,6 +74,7 @@ public final class AtmosphereScreen extends Screen {
         graphics.fill(0, 0, this.width, this.height, 0x85000000);
         graphics.fill(0, 0, this.width, 30, 0xE7061729);
         graphics.fill(0, 28, this.width, 30, BLUE);
+        graphics.fill(0, 30, this.width, 32, ROYAL_BLUE);
         graphics.text(this.font, "PRIMECLIENT", 12, 9, 0xFFFFFFFF, true);
         graphics.text(this.font, "26.3  /  FABRIC", 116, 10, BLUE_LIGHT, true);
         graphics.text(this.font, "RIGHT SHIFT  ·  DRAG HEADERS  ·  RIGHT CLICK FOR SETTINGS",
@@ -110,7 +114,8 @@ public final class AtmosphereScreen extends Screen {
 
         graphics.fill(x, y, x + width, y + contentHeight + 3, PANEL);
         graphics.fill(x, y, x + width, y + HEADER_HEIGHT, PANEL_HEADER);
-        graphics.fill(x, y + HEADER_HEIGHT - 2, x + width, y + HEADER_HEIGHT, BLUE_LIGHT);
+        graphics.fill(x, y + HEADER_HEIGHT - 3, x + width, y + HEADER_HEIGHT - 1, BLUE);
+        graphics.fill(x, y + HEADER_HEIGHT - 1, x + width, y + HEADER_HEIGHT, BLUE_LIGHT);
         graphics.text(this.font, category.icon() + "  " + category.displayName(), x + 7, y + 6, 0xFFF0F7FF, true);
         graphics.text(this.font, "↕", x + width - 14, y + 5, 0xFF8FD4FF, true);
 
@@ -118,7 +123,7 @@ public final class AtmosphereScreen extends Screen {
         for (Module module : modules) {
             boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= rowY && mouseY < rowY + MODULE_HEIGHT;
             int background = module.isEnabled()
-                    ? (hovered ? 0xFF248FCF : 0xFF12659D)
+                    ? (hovered ? ROYAL_BLUE_HOVER : ROYAL_BLUE)
                     : (hovered ? 0xFF173B5A : 0xB80B1725);
             graphics.fill(x + 2, rowY, x + width - 2, rowY + MODULE_HEIGHT - 1, background);
 
@@ -150,7 +155,7 @@ public final class AtmosphereScreen extends Screen {
             int width,
             int height
     ) {
-        graphics.fill(x + 3, y, x + width - 3, y + height - 1, 0xE4142A40);
+        graphics.fill(x + 3, y, x + width - 3, y + height - 1, SETTINGS_BLUE);
         if (setting instanceof NumberSetting number) {
             graphics.text(this.font, setting.name() + ": " + number.displayValue(),
                     x + 7, y + 2, 0xFFE5F3FF, true);
