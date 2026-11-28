@@ -19,13 +19,17 @@ final class OptionAccess {
     static boolean write(Minecraft client, String optionName, double value) {
         try {
             Object option = option(client, optionName);
+            Object current = option.getClass().getMethod("get").invoke(option);
             for (Method method : option.getClass().getMethods()) {
                 if (!method.getName().equals("set") || method.getParameterCount() != 1) continue;
                 Class<?> parameter = method.getParameterTypes()[0];
                 Object argument;
-                if (parameter == int.class || parameter == Integer.class) argument = (int) Math.round(value);
-                else if (parameter == float.class || parameter == Float.class) argument = (float) value;
-                else if (parameter == double.class || parameter == Double.class) argument = value;
+                if (parameter == int.class || parameter == Integer.class
+                    || current instanceof Integer) argument = (int) Math.round(value);
+                else if (parameter == float.class || parameter == Float.class
+                    || current instanceof Float) argument = (float) value;
+                else if (parameter == double.class || parameter == Double.class
+                    || parameter == Object.class) argument = value;
                 else continue;
                 method.invoke(option, argument);
                 return true;
