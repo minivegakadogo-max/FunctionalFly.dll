@@ -17,12 +17,12 @@ import java.util.List;
 public final class ESPModule extends Module {
     private final NumberSetting range = add(new NumberSetting("Range", 64.0, 8.0, 128.0, 4.0));
     private final BooleanSetting players = add(new BooleanSetting("Players", true));
-    private final BooleanSetting mobs = add(new BooleanSetting("Mobs", false));
+    private final BooleanSetting mobs = add(new BooleanSetting("Mobs", true));
     private final BooleanSetting invisible = add(new BooleanSetting("Invisible", false));
     private final BooleanSetting throughWalls = add(new BooleanSetting("Through Walls", true));
 
     public ESPModule() {
-        super("ESP", "Renders independent 3D entity boxes, with optional always-on-top visibility.", Category.VISUAL, false);
+        super("ESP", "Renders 3D boxes around nearby players and living mobs.", Category.VISUAL, false);
     }
 
     public boolean renderThroughWalls() {
@@ -51,7 +51,7 @@ public final class ESPModule extends Module {
             }
 
             int color = isPlayer ? 0xFF36B7FF : 0xFFFFB65C;
-            appendBox(lines, entity.getBoundingBox(), color, 1.6F);
+            appendBox(lines, entity.getBoundingBox(), color, 2.0F);
         }
     }
 

@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "com.ejemplo.atmospherebase.mixin",
+  "client": [
+    "ServerPlayerNoFallMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

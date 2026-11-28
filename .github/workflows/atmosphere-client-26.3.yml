@@ -7,9 +7,6 @@ on:
       - prime-client-v2-nofall
       - prime-client-v2
       - main
-    paths:
-      - 'atmosphere-client/**'
-      - '.github/workflows/atmosphere-client-26.3.yml'
   pull_request:
     paths:
       - 'atmosphere-client/**'
@@ -47,6 +44,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: prime-client-26.3
-          path: atmosphere-client/build/libs/prime-client-2.2.0.jar
+          path: atmosphere-client/build/libs/prime-client-2.3.0.jar
           if-no-files-found: error
           retention-days: 30
