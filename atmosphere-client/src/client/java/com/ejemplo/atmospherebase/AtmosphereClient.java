@@ -2,6 +2,7 @@ package com.ejemplo.atmospherebase;
 
 import com.ejemplo.atmospherebase.gui.AtmosphereScreen;
 import com.ejemplo.atmospherebase.gui.HudRenderer;
+import com.ejemplo.atmospherebase.gui.WorldOverlayRenderer;
 import com.ejemplo.atmospherebase.module.ModuleManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,10 +24,10 @@ public final class AtmosphereClient implements ClientModInitializer {
         instance = this;
 
         KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("atmosphere_client", "general")
+                Identifier.fromNamespaceAndPath("prime_client", "general")
         );
         this.openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.atmosphere_client.clickgui",
+                "key.prime_client.clickgui",
                 InputConstants.KEY_RSHIFT,
                 category
         ));
@@ -41,14 +42,16 @@ public final class AtmosphereClient implements ClientModInitializer {
         });
 
         HudElementRegistry.addLast(
-                Identifier.fromNamespaceAndPath("atmosphere_client", "main_hud"),
+                Identifier.fromNamespaceAndPath("prime_client", "main_hud"),
                 (graphics, deltaTracker) -> HudRenderer.render(graphics)
         );
+
+        WorldOverlayRenderer.register();
     }
 
     public static AtmosphereClient getInstance() {
         if (instance == null) {
-            throw new IllegalStateException("Atmosphere Client has not been initialized");
+            throw new IllegalStateException("PrimeClient has not been initialized");
         }
         return instance;
     }

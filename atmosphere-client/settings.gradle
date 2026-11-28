@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'atmosphere-client'
+rootProject.name = 'prime-client'

@@ -9,6 +9,7 @@ import com.ejemplo.atmospherebase.module.modules.HudModule;
 import com.ejemplo.atmospherebase.module.modules.KillAuraModule;
 import com.ejemplo.atmospherebase.module.modules.SeedModule;
 import com.ejemplo.atmospherebase.module.modules.SessionStatsModule;
+import com.ejemplo.atmospherebase.module.modules.XRayModule;
 import net.minecraft.client.Minecraft;
 
 import java.util.Comparator;
@@ -21,6 +22,7 @@ public final class ModuleManager {
             new AutoSprintModule(),
             new AutoEatModule(),
             new ESPModule(),
+            new XRayModule(),
             new HudModule(),
             new CoordinatesModule(),
             new SessionStatsModule(),
@@ -45,11 +47,7 @@ public final class ModuleManager {
     }
 
     public <T extends Module> boolean isEnabled(Class<T> type) {
-        return modules.stream()
-                .filter(type::isInstance)
-                .map(Module::isEnabled)
-                .findFirst()
-                .orElse(false);
+        return getModule(type) != null && getModule(type).isEnabled();
     }
 
     public <T extends Module> T getModule(Class<T> type) {

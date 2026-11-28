@@ -2,6 +2,7 @@ package com.ejemplo.atmospherebase.module.modules;
 
 import com.ejemplo.atmospherebase.module.Category;
 import com.ejemplo.atmospherebase.module.Module;
+import com.ejemplo.atmospherebase.module.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
@@ -9,10 +10,11 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 
 public final class AutoEatModule extends Module {
+    private final NumberSetting hungerThreshold = add(new NumberSetting("Hunger", 16.0, 1.0, 20.0, 1.0));
     private int retryDelay;
 
     public AutoEatModule() {
-        super("AutoEat", "Selects and eats the best hotbar food when hunger drops to 16 or lower.", Category.PLAYER, false);
+        super("AutoEat", "Selects and eats the best hotbar food below the hunger threshold.", Category.PLAYER, false);
     }
 
     @Override
@@ -26,7 +28,7 @@ public final class AutoEatModule extends Module {
         }
         retryDelay = 0;
 
-        if (client.player.getFoodData().getFoodLevel() > 16 || !client.player.canEat(false)) {
+        if (client.player.getFoodData().getFoodLevel() > hungerThreshold.integer() || !client.player.canEat(false)) {
             return;
         }
 
@@ -45,5 +47,10 @@ public final class AutoEatModule extends Module {
             client.player.getInventory().setSelectedSlot(bestSlot);
             client.gameMode.useItem(client.player, InteractionHand.MAIN_HAND);
         }
+    }
+
+    @Override
+    public String suffix() {
+        return "≤ " + hungerThreshold.integer();
     }
 }
