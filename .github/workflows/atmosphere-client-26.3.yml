@@ -1,10 +1,10 @@
-name: Build Atmosphere Client 26.3
+name: Build PrimeClient 26.3
 
 on:
   push:
     branches:
-      - atmosphere-client-java-26.3
-      - atmosphere-client-v2-modules
+      - prime-client-v2
+      - main
     paths:
       - 'atmosphere-client/**'
       - '.github/workflows/atmosphere-client-26.3.yml'
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    name: Compile Fabric client with Java 25
+    name: Compile PrimeClient with Java 25
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -44,7 +44,7 @@ jobs:
       - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
-          name: atmosphere-client-26.3
-          path: atmosphere-client/build/libs/atmosphere-client-1.1.0.jar
+          name: prime-client-26.3
+          path: atmosphere-client/build/libs/prime-client-2.0.0.jar
           if-no-files-found: error
           retention-days: 30
