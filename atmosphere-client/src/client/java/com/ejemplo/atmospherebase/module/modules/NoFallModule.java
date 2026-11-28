@@ -1,47 +1,54 @@
 package com.ejemplo.atmospherebase.module.modules;
 
+import com.ejemplo.atmospherebase.AtmosphereClient;
 import com.ejemplo.atmospherebase.module.Category;
 import com.ejemplo.atmospherebase.module.Module;
+import com.ejemplo.atmospherebase.module.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.level.ServerPlayer;
-
-import java.util.UUID;
+import net.minecraft.world.entity.player.Player;
 
 public final class NoFallModule extends Module {
-    private static volatile UUID protectedPlayerUuid;
+    private final NumberSetting startDistance = add(
+            new NumberSetting("Start Distance", 0.0, 0.0, 3.0, 0.1)
+    );
 
     public NoFallModule() {
         super(
                 "NoFall",
-                "Prevents fall damage for your player in an integrated single-player world.",
+                "Marks outgoing movement packets grounded while falling; servers may validate or reject the flag.",
                 Category.MOVEMENT,
                 false
         );
     }
 
-    @Override
-    public void onTick(Minecraft client) {
-        if (client.player == null || client.level == null || client.getSingleplayerServer() == null) {
-            protectedPlayerUuid = null;
-            return;
+    public static boolean shouldSpoofGroundPacket() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.level == null) {
+            return false;
         }
 
-        protectedPlayerUuid = client.player.getUUID();
-        client.player.resetFallDistance();
+        try {
+            NoFallModule module = AtmosphereClient.getInstance()
+                    .moduleManager()
+                    .getModule(NoFallModule.class);
+            return module != null && module.isEnabled() && module.shouldSpoof(client.player);
+        } catch (IllegalStateException ignored) {
+            return false;
+        }
     }
 
-    @Override
-    protected void onDisable() {
-        protectedPlayerUuid = null;
-    }
-
-    public static boolean shouldPreventServerFallDamage(ServerPlayer player) {
-        UUID protectedId = protectedPlayerUuid;
-        return protectedId != null && protectedId.equals(player.getUUID());
+    private boolean shouldSpoof(Player player) {
+        return !player.onGround()
+                && player.fallDistance > startDistance.number()
+                && player.getDeltaMovement().y < -0.003
+                && !player.isFallFlying()
+                && !player.isInWater()
+                && !player.isInLava()
+                && !player.isPassenger();
     }
 
     @Override
     public String suffix() {
-        return "SP";
+        return "Packet";
     }
 }
