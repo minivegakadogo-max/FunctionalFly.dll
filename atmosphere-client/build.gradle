@@ -14,7 +14,7 @@ loom {
     splitEnvironmentSourceSets()
 
     mods {
-        "atmosphere_client" {
+        "prime_client" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
