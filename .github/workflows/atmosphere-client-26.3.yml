@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - atmosphere-client-java-26.3
+      - atmosphere-client-v2-modules
     paths:
       - 'atmosphere-client/**'
       - '.github/workflows/atmosphere-client-26.3.yml'
@@ -44,6 +45,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: atmosphere-client-26.3
-          path: atmosphere-client/build/libs/atmosphere-client-1.0.0.jar
+          path: atmosphere-client/build/libs/atmosphere-client-1.1.0.jar
           if-no-files-found: error
           retention-days: 30

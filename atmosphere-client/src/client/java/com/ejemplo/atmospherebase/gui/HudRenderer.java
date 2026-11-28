@@ -4,6 +4,7 @@ import com.ejemplo.atmospherebase.AtmosphereClient;
 import com.ejemplo.atmospherebase.module.Module;
 import com.ejemplo.atmospherebase.module.modules.CoordinatesModule;
 import com.ejemplo.atmospherebase.module.modules.HudModule;
+import com.ejemplo.atmospherebase.module.modules.SeedModule;
 import com.ejemplo.atmospherebase.module.modules.SessionStatsModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,11 +38,7 @@ public final class HudRenderer {
                     client.player.getY(),
                     client.player.getZ()
             );
-            int y = screenHeight - 22;
-            int width = client.font.width(coordinates);
-            graphics.fill(6, y - 4, width + 16, y + 12, 0xB8141420);
-            graphics.fill(6, y - 4, 8, y + 12, 0xFF8A6CFF);
-            graphics.text(client.font, coordinates, 13, y, 0xFFFFFFFF, true);
+            drawPanel(graphics, client, coordinates, 7, screenHeight - 22, 0xFFE5E0FF);
         }
 
         if (manager.isEnabled(SessionStatsModule.class)) {
@@ -53,12 +50,30 @@ public final class HudRenderer {
                     (elapsed % 3600) / 60,
                     elapsed % 60
             );
-            int width = client.font.width(timer);
-            int x = screenWidth - width - 18;
-            graphics.fill(x - 6, 6, screenWidth - 6, 24, 0xB8141420);
-            graphics.fill(x - 6, 6, x - 4, 24, 0xFF8A6CFF);
-            graphics.text(client.font, timer, x, 11, 0xFFE5E0FF, true);
+            drawPanel(graphics, client, timer, screenWidth - client.font.width(timer) - 13, 8, 0xFFE5E0FF);
         }
+
+        if (manager.isEnabled(SeedModule.class)) {
+            SeedModule seed = manager.getModule(SeedModule.class);
+            if (seed != null) {
+                String label = seed.getSeedLabel(client);
+                drawPanel(graphics, client, label, 7, screenHeight - 40, 0xFFFFFFFF);
+            }
+        }
+    }
+
+    private static void drawPanel(
+            GuiGraphicsExtractor graphics,
+            Minecraft client,
+            String text,
+            int x,
+            int y,
+            int color
+    ) {
+        int width = client.font.width(text);
+        graphics.fill(x - 5, y - 3, x + width + 5, y + 13, 0xB914141D);
+        graphics.fill(x - 5, y - 3, x - 3, y + 13, 0xFF8A7CFF);
+        graphics.text(client.font, text, x, y, color, true);
     }
 
     private static void renderArrayList(
@@ -70,8 +85,8 @@ public final class HudRenderer {
         int y = 8;
         String title = "ATMOSPHERE";
         int titleWidth = client.font.width(title);
-        graphics.fill(screenWidth - titleWidth - 18, y - 3, screenWidth - 6, y + 15, 0xD9141420);
-        graphics.fill(screenWidth - 8, y - 3, screenWidth - 6, y + 15, 0xFF8A6CFF);
+        graphics.fill(screenWidth - titleWidth - 18, y - 3, screenWidth - 6, y + 15, 0xD914141D);
+        graphics.fill(screenWidth - 8, y - 3, screenWidth - 6, y + 15, 0xFF8A7CFF);
         graphics.text(client.font, title, screenWidth - titleWidth - 14, y, 0xFFE5E0FF, true);
         y += 21;
 
@@ -79,8 +94,8 @@ public final class HudRenderer {
             String name = module.name();
             int width = client.font.width(name);
             int x = screenWidth - width - 14;
-            graphics.fill(x - 4, y - 2, screenWidth - 6, y + 12, 0xA9141420);
-            graphics.fill(screenWidth - 8, y - 2, screenWidth - 6, y + 12, 0xFF8A6CFF);
+            graphics.fill(x - 4, y - 2, screenWidth - 6, y + 12, 0xA914141D);
+            graphics.fill(screenWidth - 8, y - 2, screenWidth - 6, y + 12, 0xFF8A7CFF);
             graphics.text(client.font, name, x, y, 0xFFFFFFFF, true);
             y += 15;
         }

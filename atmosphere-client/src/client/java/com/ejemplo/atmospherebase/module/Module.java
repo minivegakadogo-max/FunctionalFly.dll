@@ -44,6 +44,10 @@ public abstract class Module {
         return name;
     }
 
+    public final int nameLength() {
+        return name.length();
+    }
+
     public final String description() {
         return description;
     }

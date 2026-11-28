@@ -1,8 +1,13 @@
 package com.ejemplo.atmospherebase.module;
 
+import com.ejemplo.atmospherebase.module.modules.AutoEatModule;
 import com.ejemplo.atmospherebase.module.modules.AutoSprintModule;
 import com.ejemplo.atmospherebase.module.modules.CoordinatesModule;
+import com.ejemplo.atmospherebase.module.modules.ESPModule;
+import com.ejemplo.atmospherebase.module.modules.FlyModule;
 import com.ejemplo.atmospherebase.module.modules.HudModule;
+import com.ejemplo.atmospherebase.module.modules.KillAuraModule;
+import com.ejemplo.atmospherebase.module.modules.SeedModule;
 import com.ejemplo.atmospherebase.module.modules.SessionStatsModule;
 import net.minecraft.client.Minecraft;
 
@@ -11,20 +16,31 @@ import java.util.List;
 
 public final class ModuleManager {
     private final List<Module> modules = List.of(
+            new KillAuraModule(),
+            new FlyModule(),
             new AutoSprintModule(),
+            new AutoEatModule(),
+            new ESPModule(),
             new HudModule(),
             new CoordinatesModule(),
-            new SessionStatsModule()
+            new SessionStatsModule(),
+            new SeedModule()
     );
 
     public List<Module> getModules() {
         return modules;
     }
 
+    public List<Module> getByCategory(Category category) {
+        return modules.stream()
+                .filter(module -> module.category() == category)
+                .toList();
+    }
+
     public List<Module> getEnabledModules() {
         return modules.stream()
                 .filter(Module::isEnabled)
-                .sorted(Comparator.comparing(Module::name))
+                .sorted(Comparator.comparingInt(Module::nameLength).reversed())
                 .toList();
     }
 
@@ -34,6 +50,14 @@ public final class ModuleManager {
                 .map(Module::isEnabled)
                 .findFirst()
                 .orElse(false);
+    }
+
+    public <T extends Module> T getModule(Class<T> type) {
+        return modules.stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .findFirst()
+                .orElse(null);
     }
 
     public void tick(Minecraft client) {
