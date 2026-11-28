@@ -28,37 +28,31 @@ public final class WorldOverlayRenderer {
 
         var manager = AtmosphereClient.getInstance().moduleManager();
         var camera = context.levelState().cameraRenderState;
-        var collector = context.submitNodeCollector();
 
         ESPModule esp = manager.getModule(ESPModule.class);
         if (esp != null && esp.isEnabled()) {
             List<Line> lines = new ArrayList<>();
             esp.appendLines(client, lines);
-            submitLines(collector, camera, lines, esp.renderThroughWalls());
+            if (!lines.isEmpty()) {
+                Group group = new Group(true, lines, List.of(), List.of(), List.of(), List.of());
+                context.submitNodeCollector().submitGizmoPrimitives(group, camera, false);
+                if (esp.renderThroughWalls()) {
+                    context.submitNodeCollector().submitGizmoPrimitives(group, camera, true);
+                }
+            }
         }
 
         XRayModule xray = manager.getModule(XRayModule.class);
         if (xray != null && xray.isEnabled()) {
             List<Line> lines = new ArrayList<>();
             xray.appendLines(client, lines);
-            submitLines(collector, camera, lines, xray.renderThroughWalls());
-        }
-    }
-
-    private static void submitLines(
-            net.minecraft.client.renderer.SubmitNodeCollector collector,
-            net.minecraft.client.renderer.state.CameraRenderState camera,
-            List<Line> lines,
-            boolean throughWalls
-    ) {
-        if (lines.isEmpty()) {
-            return;
-        }
-
-        Group opaqueGroup = new Group(true, lines, List.of(), List.of(), List.of(), List.of());
-        collector.submitGizmoPrimitives(opaqueGroup, camera, false);
-        if (throughWalls) {
-            collector.submitGizmoPrimitives(opaqueGroup, camera, true);
+            if (!lines.isEmpty()) {
+                Group group = new Group(true, lines, List.of(), List.of(), List.of(), List.of());
+                context.submitNodeCollector().submitGizmoPrimitives(group, camera, false);
+                if (xray.renderThroughWalls()) {
+                    context.submitNodeCollector().submitGizmoPrimitives(group, camera, true);
+                }
+            }
         }
     }
 }
