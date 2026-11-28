@@ -1,24 +1,35 @@
 # Atmosphere Client — Minecraft Java 26.3 / Fabric
 
-A client-only Fabric utility client based on the supplied Atmosphere Base. The project is rebuilt for the unobfuscated Minecraft 26.3 codebase and uses the current Fabric key-mapping and HUD APIs.
+A client-only Fabric utility client built for Minecraft Java 26.3. The interface follows a compact multi-column module ClickGUI with dark category panels, violet active rows, and a right-aligned module HUD.
 
 ## Features
 
-- **ClickGUI:** press `Right Shift` to open the module menu. Click a module to switch it on or off.
-- **Auto Sprint:** holds sprint while the forward key is down and the player is not sneaking.
-- **ArrayList HUD:** shows the currently enabled modules in the top-right corner.
-- **Coordinates:** displays X, Y and Z in the bottom-left corner.
-- **Session Stats:** displays elapsed client-session time in the top-right area.
-- The GUI does not pause a single-player world.
+### ClickGUI
+- Press **Right Shift** to open the five-column module menu.
+- Click a row to enable or disable its module.
+- Press Escape to close the menu.
+- Categories: Combat, Movement, Player, Visual and Misc.
+
+### Modules
+
+- **KillAura:** automatically attacks the nearest visible player within vanilla melee reach, using the normal client interaction flow and attack cooldown.
+- **Fly:** enables the player's normal flight abilities in an integrated single-player world. It can also use flight when the connected server has already granted it (for example Creative mode).
+- **AutoEat:** chooses the most nourishing food in the hotbar and starts eating when hunger is 16 or lower.
+- **ESP:** applies Minecraft's glowing outline to other players on the client.
+- **Seed:** displays the integrated single-player world's seed. Remote multiplayer servers do not generally send the actual world-generation seed to clients, so the module reports it as unavailable there.
+- **Auto Sprint:** holds sprint while moving forward and not sneaking.
+- **ArrayList HUD:** shows enabled modules in the top-right.
+- **Coordinates:** displays X, Y and Z in the bottom-left.
+- **Session Stats:** displays elapsed client-session time.
 
 ## Compatibility
 
 - Minecraft Java Edition **26.3**.
 - Fabric Loader **0.20.1 or newer**.
-- Fabric API **0.167.0+26.3 or newer build for 26.3**.
+- Fabric API **0.167.0+26.3 or a compatible 26.3 build**.
 - Java **25**.
 
-The mod is client-only. It does not install a server component, patch game files, use hard-coded offsets, or bypass server permissions. A multiplayer server remains authoritative over movement and other player abilities.
+The mod is client-only. Multiplayer servers remain authoritative over player movement and attacks. Fly cannot grant survival flight on a remote server that does not permit it. KillAura uses vanilla interaction packets and remains subject to server-side reach, cooldown and anti-cheat checks. ESP only highlights entities the client has already received from the server.
 
 ## Build prerequisites
 
@@ -31,22 +42,24 @@ The mod is client-only. It does not install a server component, patch game files
 From this folder, run:
 
 ```powershell
-gradle build
+gradle --no-daemon clean build
 ```
 
-The compiled mod will be written to `build/libs/atmosphere-client-1.0.0.jar`.
+The compiled mod is written to:
 
-A GitHub Actions workflow also builds the project on pushes to its branch and pull requests. The resulting JAR is published as the workflow artifact `atmosphere-client-26.3`.
+`build/libs/atmosphere-client-1.1.0.jar`
+
+GitHub Actions also builds this branch and publishes the compiled JAR as the workflow artifact `atmosphere-client-26.3`.
 
 ## Install
 
 1. Install Minecraft Java 26.3.
 2. Install Fabric Loader for Minecraft 26.3.
 3. Launch Fabric once so the game creates its `mods` directory.
-4. Copy `atmosphere-client-1.0.0.jar` into `.minecraft/mods`.
-5. Make sure Fabric API for 26.3 is also in `.minecraft/mods`.
+4. Copy `atmosphere-client-1.1.0.jar` into `.minecraft/mods`.
+5. Add Fabric API for 26.3 to the same `mods` directory.
 6. Launch the Fabric 26.3 profile and enter a world.
-7. Press `Right Shift` to open the ClickGUI.
+7. Press **Right Shift** to open the ClickGUI.
 
 ## Offset disclaimer
 
