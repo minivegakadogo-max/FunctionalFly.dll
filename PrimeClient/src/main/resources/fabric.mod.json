@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "primeclient",
+  "version": "${version}",
+  "name": "PrimeClient",
+  "description": "A blue-themed Fabric client utility menu for Minecraft 26.3.",
+  "authors": ["PrimeClient"],
+  "contact": {
+    "sources": "https://github.com/minivegakadogo-max/FunctionalFly.dll/tree/primeclient/PrimeClient"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.primeclient.client.PrimeClientClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.166.2+26.3"
+  }
+}
