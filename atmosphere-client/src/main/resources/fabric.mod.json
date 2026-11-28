@@ -3,7 +3,7 @@
   "id": "prime_client",
   "version": "${version}",
   "name": "PrimeClient",
-  "description": "A modular blue-themed Fabric client with draggable ClickGUI, configurable combat modules, ESP and XRay for Minecraft 26.3.",
+  "description": "A modular blue-themed Fabric client with ESP, full-height XRay and packet-based NoFall for Minecraft 26.3.",
   "authors": ["PrimeClient"],
   "license": "MIT",
   "environment": "client",

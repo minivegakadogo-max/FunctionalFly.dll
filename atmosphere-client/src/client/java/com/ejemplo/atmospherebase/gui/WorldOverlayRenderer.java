@@ -34,24 +34,24 @@ public final class WorldOverlayRenderer {
             List<Line> lines = new ArrayList<>();
             esp.appendLines(client, lines);
             if (!lines.isEmpty()) {
-                context.submitNodeCollector().submitGizmoPrimitives(
-                        new Group(true, lines, List.of(), List.of(), List.of(), List.of()),
-                        camera,
-                        esp.renderThroughWalls()
-                );
+                Group group = new Group(true, lines, List.of(), List.of(), List.of(), List.of());
+                context.submitNodeCollector().submitGizmoPrimitives(group, camera, false);
+                if (esp.renderThroughWalls()) {
+                    context.submitNodeCollector().submitGizmoPrimitives(group, camera, true);
+                }
             }
         }
 
         XRayModule xray = manager.getModule(XRayModule.class);
         if (xray != null && xray.isEnabled()) {
             List<Line> lines = new ArrayList<>();
-            xray.appendLines(lines);
+            xray.appendLines(client, lines);
             if (!lines.isEmpty()) {
-                context.submitNodeCollector().submitGizmoPrimitives(
-                        new Group(true, lines, List.of(), List.of(), List.of(), List.of()),
-                        camera,
-                        true
-                );
+                Group group = new Group(true, lines, List.of(), List.of(), List.of(), List.of());
+                context.submitNodeCollector().submitGizmoPrimitives(group, camera, false);
+                if (xray.renderThroughWalls()) {
+                    context.submitNodeCollector().submitGizmoPrimitives(group, camera, true);
+                }
             }
         }
     }
