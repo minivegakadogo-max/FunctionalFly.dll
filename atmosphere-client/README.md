@@ -1,57 +1,45 @@
-# Atmosphere Client — Minecraft Java 26.3 / Fabric
+# PrimeClient — Minecraft Java 26.3
 
-A client-only Fabric utility client based on the supplied Atmosphere Base. The project is rebuilt for the unobfuscated Minecraft 26.3 codebase and uses the current Fabric key-mapping and HUD APIs.
+PrimeClient is a blue-themed modular Fabric client with a Right Shift ClickGUI, configurable movement feel, combat testing module and HUD utilities.
 
-## Features
+## Modules
 
-- **ClickGUI:** press `Right Shift` to open the module menu. Click a module to switch it on or off.
-- **Auto Sprint:** holds sprint while the forward key is down and the player is not sneaking.
-- **ArrayList HUD:** shows the currently enabled modules in the top-right corner.
-- **Coordinates:** displays X, Y and Z in the bottom-left corner.
-- **Session Stats:** displays elapsed client-session time in the top-right area.
-- The GUI does not pause a single-player world.
+- Kill Aura — automated attacks on nearby living targets.
+- Vector Drive — momentum-based flight with acceleration, glide, vertical lift and sprint boost. WASD steers, Space rises, Shift descends, Sprint boosts.
+- Auto Sprint — sprint while moving forward.
+- Fullbright — raises local gamma and restores the previous value when disabled.
+- Zoom — narrows the FOV while enabled and restores the previous setting.
+- Coordinates — XYZ HUD.
+- ArrayList HUD — shows enabled modules.
+- Session Stats — elapsed session timer.
 
-## Compatibility
+## Requirements
 
-- Minecraft Java Edition **26.3**.
-- Fabric Loader **0.20.1 or newer**.
-- Fabric API **0.167.0+26.3 or newer build for 26.3**.
-- Java **25**.
-
-The mod is client-only. It does not install a server component, patch game files, use hard-coded offsets, or bypass server permissions. A multiplayer server remains authoritative over movement and other player abilities.
-
-## Build prerequisites
-
-- JDK 25.
-- Gradle 9.8.2 or newer compatible with Fabric Loom 1.19.
-- Internet access for the Minecraft, Fabric and Gradle dependencies.
+- Minecraft Java Edition 26.3
+- Fabric Loader 0.20.1 or newer
+- Fabric API for 26.3
+- Java 25
 
 ## Build
 
-From this folder, run:
+From this directory:
 
-```powershell
-gradle build
-```
+    gradle --no-daemon clean build
 
-The compiled mod will be written to `build/libs/atmosphere-client-1.0.0.jar`.
+The compiled mod is written to:
 
-A GitHub Actions workflow also builds the project on pushes to its branch and pull requests. The resulting JAR is published as the workflow artifact `atmosphere-client-26.3`.
+    build/libs/primeclient-1.0.0.jar
 
-## Install
+## Usage
 
-1. Install Minecraft Java 26.3.
-2. Install Fabric Loader for Minecraft 26.3.
-3. Launch Fabric once so the game creates its `mods` directory.
-4. Copy `atmosphere-client-1.0.0.jar` into `.minecraft/mods`.
-5. Make sure Fabric API for 26.3 is also in `.minecraft/mods`.
-6. Launch the Fabric 26.3 profile and enter a world.
-7. Press `Right Shift` to open the ClickGUI.
+1. Install Fabric for Minecraft 26.3 and Java 25.
+2. Put PrimeClient and the matching Fabric API jar in the Minecraft mods folder.
+3. Launch the Fabric 26.3 profile.
+4. Press Right Shift to open or close the ClickGUI.
+5. Select a category and click a module card to toggle it.
 
-## Offset disclaimer
+Vector Drive is a momentum-based local movement module. Multiplayer servers control authoritative player movement and may reject client-side movement changes; this project does not attempt to conceal or bypass server-side checks.
 
-This project uses Fabric and Minecraft's mapped public client APIs. It contains no guessed addresses, memory offsets, process injection or kernel components.
+## Project notes
 
-## License
-
-MIT. See `LICENSE`.
+The mod uses Minecraft unobfuscated names and Fabric client APIs. It does not contain hard-coded game offsets or injected native DLL code.

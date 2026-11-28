@@ -15,44 +15,26 @@ public abstract class Module {
         this.enabled = enabled;
     }
 
-    public final void toggle() {
-        setEnabled(!enabled);
-    }
+    public final void toggle() { setEnabled(!enabled); }
 
     public final void setEnabled(boolean enabled) {
-        if (this.enabled == enabled) {
-            return;
-        }
+        if (this.enabled == enabled) return;
         this.enabled = enabled;
-        if (enabled) {
-            onEnable();
-        } else {
-            onDisable();
+        try {
+            if (enabled) onEnable();
+            else onDisable();
+        } catch (RuntimeException exception) {
+            this.enabled = false;
+            throw exception;
         }
     }
 
-    protected void onEnable() {
-    }
+    protected void onEnable() {}
+    protected void onDisable() {}
+    public void onTick(Minecraft client) {}
 
-    protected void onDisable() {
-    }
-
-    public void onTick(Minecraft client) {
-    }
-
-    public final String name() {
-        return name;
-    }
-
-    public final String description() {
-        return description;
-    }
-
-    public final Category category() {
-        return category;
-    }
-
-    public final boolean isEnabled() {
-        return enabled;
-    }
+    public final String name() { return name; }
+    public final String description() { return description; }
+    public final Category category() { return category; }
+    public final boolean isEnabled() { return enabled; }
 }

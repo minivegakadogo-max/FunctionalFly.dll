@@ -1,4 +1,4 @@
 {
-  "key.category.atmosphere_client.general": "Atmosphere Client",
-  "key.atmosphere_client.clickgui": "Abrir ClickGUI"
+  "key.primeclient.clickgui": "Abrir ClickGUI de PrimeClient",
+  "key.category.primeclient": "PrimeClient"
 }
