@@ -13,7 +13,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 public final class KillAuraModule extends Module {
-    private final NumberSetting range = add(new NumberSetting("Range", 3.4, 2.5, 4.2, 0.1));
+    private final NumberSetting range = add(new NumberSetting("Range", 3.3, 2.5, 3.8, 0.1));
     private final NumberSetting aps = add(new NumberSetting("APS", 8.0, 1.0, 15.0, 0.5));
     private final NumberSetting minCharge = add(new NumberSetting("Min Charge", 0.90, 0.50, 1.0, 0.05));
     private final BooleanSetting players = add(new BooleanSetting("Players", true));
@@ -58,20 +58,35 @@ public final class KillAuraModule extends Module {
     }
 
     private LivingEntity findTarget(Minecraft client) {
-        return client.level.entitiesForRendering().stream()
-                .filter(entity -> entity instanceof LivingEntity)
-                .map(entity -> (LivingEntity) entity)
-                .filter(entity -> entity != client.player)
-                .filter(LivingEntity::isAlive)
-                .filter(entity -> !(entity instanceof Player) || players.isOn())
-                .filter(entity -> entity instanceof Player || mobs.isOn())
-                .filter(entity -> client.player.distanceTo(entity) <= range.number())
-                .filter(entity -> !lineOfSight.isOn() || client.player.hasLineOfSight(entity))
-                .min((left, right) -> Double.compare(
-                        client.player.distanceToSqr(left),
-                        client.player.distanceToSqr(right)
-                ))
-                .orElse(null);
+        LivingEntity bestTarget = null;
+        double bestDistance = range.number() * range.number();
+
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof LivingEntity target) || target == client.player || !target.isAlive()) {
+                continue;
+            }
+
+            if (entity instanceof Player player) {
+                if (!players.isOn() || player.isSpectator()) {
+                    continue;
+                }
+            } else if (!mobs.isOn()) {
+                continue;
+            }
+
+            double distance = client.player.distanceToSqr(target);
+            if (distance > bestDistance) {
+                continue;
+            }
+            if (lineOfSight.isOn() && !client.player.hasLineOfSight(target)) {
+                continue;
+            }
+
+            bestDistance = distance;
+            bestTarget = target;
+        }
+
+        return bestTarget;
     }
 
     private static void face(Minecraft client, Entity target) {
