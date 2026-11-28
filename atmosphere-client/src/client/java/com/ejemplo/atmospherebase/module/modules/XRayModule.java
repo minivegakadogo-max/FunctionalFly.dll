@@ -33,29 +33,39 @@ public final class XRayModule extends Module {
 
     private volatile List<OreSpot> spots = List.of();
     private int lastScanTick = Integer.MIN_VALUE;
+    private Object lastScannedLevel;
 
     public XRayModule() {
-        super("XRay", "Scans loaded chunks and draws ore outlines on top of terrain.", Category.VISUAL, false);
+        super("XRay", "Outlines ores in nearby chunks already loaded by the client.", Category.VISUAL, false);
     }
 
     @Override
     public void onTick(Minecraft client) {
         if (client.player == null || client.level == null) {
-            spots = List.of();
+            clearScanState();
             return;
         }
 
-        if (client.player.tickCount - lastScanTick < 20) {
+        if (lastScannedLevel != client.level) {
+            spots = List.of();
+            lastScannedLevel = client.level;
+            lastScanTick = Integer.MIN_VALUE;
+        }
+
+        int currentTick = client.player.tickCount;
+        if (lastScanTick != Integer.MIN_VALUE
+                && currentTick >= lastScanTick
+                && currentTick - lastScanTick < 20) {
             return;
         }
-        lastScanTick = client.player.tickCount;
+        lastScanTick = currentTick;
 
         BlockPos origin = client.player.blockPosition();
         int horizontal = radius.integer();
         int vertical = Math.min(24, Math.max(12, horizontal));
         int minY = Math.max(client.level.getMinY(), origin.getY() - vertical);
         int maxY = Math.min(client.level.getMaxY() - 1, origin.getY() + vertical);
-        int perOreLimit = 100;
+        int perOreLimit = 256;
 
         List<OreSpot> found = new ArrayList<>();
         Map<String, Integer> counts = new HashMap<>();
@@ -96,8 +106,14 @@ public final class XRayModule extends Module {
         }
 
         for (OreSpot spot : spots) {
-            ESPModule.appendBox(lines, new AABB(spot.position()), spot.color(), 1.9F);
+            ESPModule.appendBox(lines, new AABB(spot.position()), spot.color(), 2.0F);
         }
+    }
+
+    private void clearScanState() {
+        spots = List.of();
+        lastScanTick = Integer.MIN_VALUE;
+        lastScannedLevel = null;
     }
 
     private boolean isEnabled(String type) {
@@ -131,14 +147,12 @@ public final class XRayModule extends Module {
 
     @Override
     protected void onEnable() {
-        lastScanTick = Integer.MIN_VALUE;
-        spots = List.of();
+        clearScanState();
     }
 
     @Override
     protected void onDisable() {
-        spots = List.of();
-        lastScanTick = Integer.MIN_VALUE;
+        clearScanState();
     }
 
     @Override
