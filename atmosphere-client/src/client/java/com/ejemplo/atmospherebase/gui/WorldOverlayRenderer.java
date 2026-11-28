@@ -31,11 +31,11 @@ public final class WorldOverlayRenderer {
 
         ESPModule esp = manager.getModule(ESPModule.class);
         if (esp != null && esp.isEnabled()) {
-            List<Line> espLines = new ArrayList<>();
-            esp.appendLines(client, espLines);
-            if (!espLines.isEmpty()) {
+            List<Line> lines = new ArrayList<>();
+            esp.appendLines(client, lines);
+            if (!lines.isEmpty()) {
                 context.submitNodeCollector().submitGizmoPrimitives(
-                        new Group(false, espLines, List.of(), List.of(), List.of(), List.of()),
+                        new Group(true, lines, List.of(), List.of(), List.of(), List.of()),
                         camera,
                         esp.renderThroughWalls()
                 );
@@ -44,11 +44,11 @@ public final class WorldOverlayRenderer {
 
         XRayModule xray = manager.getModule(XRayModule.class);
         if (xray != null && xray.isEnabled()) {
-            List<Line> oreLines = new ArrayList<>();
-            xray.appendLines(oreLines);
-            if (!oreLines.isEmpty()) {
+            List<Line> lines = new ArrayList<>();
+            xray.appendLines(lines);
+            if (!lines.isEmpty()) {
                 context.submitNodeCollector().submitGizmoPrimitives(
-                        new Group(false, oreLines, List.of(), List.of(), List.of(), List.of()),
+                        new Group(true, lines, List.of(), List.of(), List.of(), List.of()),
                         camera,
                         true
                 );
