@@ -13,7 +13,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 public final class KillAuraModule extends Module {
-    private final NumberSetting range = add(new NumberSetting("Range", 3.3, 2.5, 3.8, 0.1));
+    private final NumberSetting range = add(new NumberSetting("Range", 3.3, 2.5, 15.0, 0.1));
     private final NumberSetting aps = add(new NumberSetting("APS", 8.0, 1.0, 15.0, 0.5));
     private final NumberSetting minCharge = add(new NumberSetting("Min Charge", 0.90, 0.50, 1.0, 0.05));
     private final BooleanSetting players = add(new BooleanSetting("Players", true));
@@ -23,7 +23,7 @@ public final class KillAuraModule extends Module {
     private long lastAttackMillis;
 
     public KillAuraModule() {
-        super("KillAura", "Targets the closest configured living entity within vanilla reach.", Category.COMBAT, false);
+        super("KillAura", "Selects configured living targets up to 15 blocks away; servers still enforce their own attack reach.", Category.COMBAT, false);
     }
 
     @Override

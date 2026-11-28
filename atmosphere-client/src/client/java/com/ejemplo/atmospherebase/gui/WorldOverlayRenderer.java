@@ -27,26 +27,32 @@ public final class WorldOverlayRenderer {
         }
 
         var manager = AtmosphereClient.getInstance().moduleManager();
-        List<Line> lines = new ArrayList<>();
+        var camera = context.levelState().cameraRenderState;
 
         ESPModule esp = manager.getModule(ESPModule.class);
-        if (esp != null) {
-            esp.appendLines(client, lines);
+        if (esp != null && esp.isEnabled()) {
+            List<Line> espLines = new ArrayList<>();
+            esp.appendLines(client, espLines);
+            if (!espLines.isEmpty()) {
+                context.submitNodeCollector().submitGizmoPrimitives(
+                        new Group(false, espLines, List.of(), List.of(), List.of(), List.of()),
+                        camera,
+                        esp.renderThroughWalls()
+                );
+            }
         }
 
         XRayModule xray = manager.getModule(XRayModule.class);
-        if (xray != null) {
-            xray.appendLines(lines);
+        if (xray != null && xray.isEnabled()) {
+            List<Line> oreLines = new ArrayList<>();
+            xray.appendLines(oreLines);
+            if (!oreLines.isEmpty()) {
+                context.submitNodeCollector().submitGizmoPrimitives(
+                        new Group(false, oreLines, List.of(), List.of(), List.of(), List.of()),
+                        camera,
+                        true
+                );
+            }
         }
-
-        if (lines.isEmpty()) {
-            return;
-        }
-
-        context.submitNodeCollector().submitGizmoPrimitives(
-                new Group(false, lines, List.of(), List.of(), List.of(), List.of()),
-                context.levelState().cameraRenderState,
-                false
-        );
     }
 }
