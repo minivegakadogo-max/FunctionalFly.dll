@@ -29,7 +29,7 @@ public final class XRayModule extends Module {
     private final BooleanSetting quartz = add(new BooleanSetting("Quartz", true));
     private final BooleanSetting ancientDebris = add(new BooleanSetting("Ancient Debris", true));
     private final List<OreSpot> spots = new CopyOnWriteArrayList<>();
-    private int lastScanTick = Integer.MIN_VALUE;
+    private int lastScanTick = -10;
 
     public XRayModule() {
         super("XRay", "Marks nearby loaded ore blocks through terrain with blue 3D outlines.", Category.VISUAL, false);
@@ -115,7 +115,7 @@ public final class XRayModule extends Module {
     @Override
     protected void onDisable() {
         spots.clear();
-        lastScanTick = Integer.MIN_VALUE;
+        lastScanTick = -10;
     }
 
     @Override
