@@ -44,7 +44,7 @@ public final class KillAuraModule extends Module {
 
         if (best instanceof LivingEntity target && bestDistance <= 4.2 * 4.2) {
             client.gameMode.attack(player, target);
-            player.swing(InteractionHand.MAIN_HAND);
+            player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
             attackDelay = 2;
         }
     }
