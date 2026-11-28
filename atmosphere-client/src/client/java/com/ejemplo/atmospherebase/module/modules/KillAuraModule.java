@@ -42,7 +42,6 @@ public final class KillAuraModule extends Module {
 
         if (target != null) {
             client.gameMode.attack(client.player, target);
-            client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         }
     }
 }
