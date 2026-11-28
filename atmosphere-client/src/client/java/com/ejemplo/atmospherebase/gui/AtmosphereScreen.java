@@ -4,6 +4,7 @@ import com.ejemplo.atmospherebase.module.Category;
 import com.ejemplo.atmospherebase.module.Module;
 import com.ejemplo.atmospherebase.module.ModuleManager;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -82,8 +83,10 @@ public final class AtmosphereScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        if (event.button() == 1) {
             Category[] categories = Category.values();
             int width = panelWidth();
             int x0 = startX();
@@ -101,7 +104,7 @@ public final class AtmosphereScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
