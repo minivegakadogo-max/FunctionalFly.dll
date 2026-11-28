@@ -22,18 +22,15 @@ public final class ESPModule extends Module {
     private final BooleanSetting throughWalls = add(new BooleanSetting("Through Walls", true));
 
     public ESPModule() {
-        super("ESP", "Renders independent 3D entity boxes, with optional always-on-top visibility.", Category.VISUAL, false);
+        super("ESP", "Renders 3D entity boxes, optionally on top of walls.", Category.VISUAL, false);
     }
 
-    public boolean renderThroughWalls() {
-        return throughWalls.isOn();
-    }
-
-    public void appendLines(Minecraft client, List<Line> lines) {
+    public void appendLines(Minecraft client, List<Line> visibleLines, List<Line> throughWallLines) {
         if (!isEnabled() || client.player == null || client.level == null) {
             return;
         }
 
+        List<Line> destination = throughWalls.isOn() ? throughWallLines : visibleLines;
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || living == client.player || !living.isAlive()) {
                 continue;
@@ -51,7 +48,7 @@ public final class ESPModule extends Module {
             }
 
             int color = isPlayer ? 0xFF36B7FF : 0xFFFFB65C;
-            appendBox(lines, entity.getBoundingBox(), color, 1.6F);
+            appendBox(destination, entity.getBoundingBox(), color, 1.8F);
         }
     }
 
