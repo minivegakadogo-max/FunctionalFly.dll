@@ -27,7 +27,7 @@ public final class AtmosphereClient implements ClientModInitializer {
         );
         this.openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.atmosphere_client.clickgui",
-                InputConstants.KEY_RIGHT_SHIFT,
+                InputConstants.KEY_RSHIFT,
                 category
         ));
 
