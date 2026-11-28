@@ -5,14 +5,16 @@ import com.ejemplo.atmospherebase.module.Category;
 import com.ejemplo.atmospherebase.module.Module;
 import com.ejemplo.atmospherebase.module.NumberSetting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives.Line;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives.Line;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.Map;
 
 public final class XRayModule extends Module {
     private record OreSpot(BlockPos position, int color, String type) {
@@ -28,58 +30,73 @@ public final class XRayModule extends Module {
     private final BooleanSetting coal = add(new BooleanSetting("Coal", false));
     private final BooleanSetting quartz = add(new BooleanSetting("Quartz", true));
     private final BooleanSetting ancientDebris = add(new BooleanSetting("Ancient Debris", true));
-    private final List<OreSpot> spots = new CopyOnWriteArrayList<>();
-    private int lastScanTick = -10;
+
+    private volatile List<OreSpot> spots = List.of();
+    private int lastScanTick = Integer.MIN_VALUE;
 
     public XRayModule() {
-        super("XRay", "Marks nearby loaded ore blocks through terrain with blue 3D outlines.", Category.VISUAL, false);
+        super("XRay", "Scans loaded chunks and draws ore outlines on top of terrain.", Category.VISUAL, false);
     }
 
     @Override
     public void onTick(Minecraft client) {
         if (client.player == null || client.level == null) {
-            spots.clear();
+            spots = List.of();
             return;
         }
 
-        if (client.player.tickCount - lastScanTick < 10) {
+        if (client.player.tickCount - lastScanTick < 20) {
             return;
         }
         lastScanTick = client.player.tickCount;
-        spots.clear();
 
         BlockPos origin = client.player.blockPosition();
         int horizontal = radius.integer();
-        int vertical = Math.min(20, Math.max(8, horizontal / 2));
-        int maxSpots = 300;
+        int vertical = Math.min(24, Math.max(12, horizontal));
+        int minY = Math.max(client.level.getMinY(), origin.getY() - vertical);
+        int maxY = Math.min(client.level.getMaxY() - 1, origin.getY() + vertical);
+        int perOreLimit = 100;
 
-        for (BlockPos pos : BlockPos.betweenClosed(
-                origin.offset(-horizontal, -vertical, -horizontal),
-                origin.offset(horizontal, vertical, horizontal)
-        )) {
-            if (!client.level.hasChunkAt(pos)) {
-                continue;
-            }
+        List<OreSpot> found = new ArrayList<>();
+        Map<String, Integer> counts = new HashMap<>();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-            Block block = client.level.getBlockState(pos).getBlock();
-            Ore ore = oreOf(block);
-            if (ore == null || !isEnabled(ore.type())) {
-                continue;
-            }
+        for (int x = origin.getX() - horizontal; x <= origin.getX() + horizontal; x++) {
+            for (int z = origin.getZ() - horizontal; z <= origin.getZ() + horizontal; z++) {
+                cursor.set(x, origin.getY(), z);
+                if (!client.level.hasChunkAt(cursor)) {
+                    continue;
+                }
 
-            spots.add(new OreSpot(pos.immutable(), ore.color(), ore.type()));
-            if (spots.size() >= maxSpots) {
-                break;
+                for (int y = minY; y <= maxY; y++) {
+                    cursor.set(x, y, z);
+                    Block block = client.level.getBlockState(cursor).getBlock();
+                    Ore ore = oreOf(block);
+                    if (ore == null || !isEnabled(ore.type())) {
+                        continue;
+                    }
+
+                    int count = counts.getOrDefault(ore.type(), 0);
+                    if (count >= perOreLimit) {
+                        continue;
+                    }
+
+                    counts.put(ore.type(), count + 1);
+                    found.add(new OreSpot(cursor.immutable(), ore.color(), ore.type()));
+                }
             }
         }
+
+        spots = List.copyOf(found);
     }
 
     public void appendLines(List<Line> lines) {
         if (!isEnabled()) {
             return;
         }
+
         for (OreSpot spot : spots) {
-            ESPModule.appendBox(lines, new AABB(spot.position()), spot.color(), 1.7F);
+            ESPModule.appendBox(lines, new AABB(spot.position()), spot.color(), 1.9F);
         }
     }
 
@@ -113,9 +130,15 @@ public final class XRayModule extends Module {
     }
 
     @Override
+    protected void onEnable() {
+        lastScanTick = Integer.MIN_VALUE;
+        spots = List.of();
+    }
+
+    @Override
     protected void onDisable() {
-        spots.clear();
-        lastScanTick = -10;
+        spots = List.of();
+        lastScanTick = Integer.MIN_VALUE;
     }
 
     @Override
