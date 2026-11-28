@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "atmosphere_client",
+  "id": "prime_client",
   "version": "${version}",
-  "name": "Atmosphere Client",
-  "description": "A modular client-side Fabric utility client with a ClickGUI and HUD for Minecraft 26.3.",
-  "authors": ["Atmosphere Team"],
+  "name": "PrimeClient",
+  "description": "A modular blue-themed Fabric client with draggable ClickGUI, configurable combat modules, ESP and XRay for Minecraft 26.3.",
+  "authors": ["PrimeClient"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
