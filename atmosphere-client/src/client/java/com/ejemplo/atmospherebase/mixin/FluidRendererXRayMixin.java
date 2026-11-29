@@ -22,7 +22,7 @@ public abstract class FluidRendererXRayMixin {
             FluidState fluidState,
             CallbackInfo callbackInfo
     ) {
-        if (XRayModule.isXrayActive()) {
+        if (XRayModule.shouldHideFluids()) {
             callbackInfo.cancel();
         }
     }
