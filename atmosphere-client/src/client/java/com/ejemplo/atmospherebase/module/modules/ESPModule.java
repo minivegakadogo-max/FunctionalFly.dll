@@ -52,8 +52,10 @@ public final class ESPModule extends Module {
                 continue;
             }
 
-            originalGlow.putIfAbsent(entity, entity.isCurrentlyGlowing());
-            entity.setGlowingTag(true);
+            boolean wasGlowing = originalGlow.computeIfAbsent(entity, Entity::isCurrentlyGlowing);
+            if (!wasGlowing) {
+                entity.setGlowingTag(true);
+            }
             glowingThisTick.add(entity);
         }
 
