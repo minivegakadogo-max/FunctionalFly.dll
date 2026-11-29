@@ -35,7 +35,7 @@ public final class AtmosphereScreen extends Screen {
     private static final Map<Category, PanelPosition> POSITIONS = new EnumMap<>(Category.class);
 
     private final ModuleManager manager;
-    private final Set<Module> expanded = new HashSet<>();
+    private static final Set<Module> expanded = new HashSet<>();
     private Category draggingCategory;
     private int dragOffsetX;
     private int dragOffsetY;
@@ -77,8 +77,8 @@ public final class AtmosphereScreen extends Screen {
         graphics.fill(0, 30, this.width, 32, ROYAL_BLUE);
         graphics.text(this.font, "PRIMECLIENT", 12, 9, 0xFFFFFFFF, true);
         graphics.text(this.font, "26.3  /  FABRIC", 116, 10, BLUE_LIGHT, true);
-        graphics.text(this.font, "RIGHT SHIFT  ·  DRAG HEADERS  ·  RIGHT CLICK FOR SETTINGS",
-                Math.max(250, this.width - 360), 10, 0xFFB4C7D9, true);
+        graphics.text(this.font, "RIGHT SHIFT  ·  DRAG HEADERS  ·  GEAR / RIGHT CLICK = SETTINGS",
+                Math.max(250, this.width - 430), 10, 0xFFB4C7D9, true);
 
         int panelWidth = panelWidth();
         for (Category category : Category.values()) {
@@ -86,7 +86,7 @@ public final class AtmosphereScreen extends Screen {
             renderPanel(graphics, category, position.x, position.y, panelWidth, mouseX, mouseY);
         }
 
-        graphics.text(this.font, "LEFT CLICK: toggle    RIGHT CLICK: settings    DRAG: move category    ESC: close",
+        graphics.text(this.font, "LEFT CLICK: toggle    CLICK GEAR OR RIGHT CLICK: settings    ESC: close",
                 12, this.height - 17, 0xFF9FBAD1, true);
     }
 
@@ -129,8 +129,12 @@ public final class AtmosphereScreen extends Screen {
 
             graphics.text(this.font, module.name(), x + 7, rowY + 4,
                     module.isEnabled() ? 0xFFFFFFFF : 0xFFD4E4F2, true);
-            String marker = expanded.contains(module) ? "⚙" : (module.isEnabled() ? "−" : "+");
-            graphics.text(this.font, marker, x + width - 14, rowY + 4,
+            String state = module.isEnabled() ? "ON" : "OFF";
+            int stateWidth = this.font.width(state);
+            graphics.text(this.font, state, x + width - stateWidth - 25, rowY + 4,
+                    module.isEnabled() ? BLUE_LIGHT : 0xFF8297AA, true);
+            graphics.text(this.font, expanded.contains(module) ? "▾" : "⚙",
+                    x + width - 14, rowY + 4,
                     expanded.contains(module) ? BLUE_LIGHT : 0xFFE2F4FF, true);
             rowY += MODULE_HEIGHT;
 
@@ -208,14 +212,16 @@ public final class AtmosphereScreen extends Screen {
             for (Module module : manager.getByCategory(category)) {
                 if (mouseX >= x + 2 && mouseX <= x + width - 2
                         && mouseY >= rowY && mouseY < rowY + MODULE_HEIGHT) {
-                    if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-                        module.toggle();
-                        return true;
-                    }
-                    if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                    boolean settingsButton = button == InputConstants.MOUSE_BUTTON_RIGHT
+                            || mouseX >= x + width - 24;
+                    if (settingsButton) {
                         if (!expanded.remove(module)) {
                             expanded.add(module);
                         }
+                        return true;
+                    }
+                    if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+                        module.toggle();
                         return true;
                     }
                 }
@@ -246,13 +252,17 @@ public final class AtmosphereScreen extends Screen {
 
     private void handleSettingClick(Setting<?> setting, double mouseX, int panelX, int width, int button) {
         if (setting instanceof NumberSetting number) {
-            setNumberFromMouse(number, mouseX, panelX, width);
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+                setNumberFromMouse(number, mouseX, panelX, width);
+            }
         } else if (setting instanceof BooleanSetting bool) {
-            bool.toggle();
+            if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                bool.toggle();
+            }
         } else if (setting instanceof ModeSetting mode) {
             if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
                 mode.decrement();
-            } else {
+            } else if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 mode.increment();
             }
         }
