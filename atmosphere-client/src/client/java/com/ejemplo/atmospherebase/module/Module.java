@@ -50,6 +50,9 @@ public abstract class Module {
     public void onTick(Minecraft client) {
     }
 
+    public void onSettingsChanged() {
+    }
+
     public final String name() {
         return name;
     }
