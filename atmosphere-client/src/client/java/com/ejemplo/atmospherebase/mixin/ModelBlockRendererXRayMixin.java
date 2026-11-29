@@ -35,13 +35,12 @@ public abstract class ModelBlockRendererXRayMixin {
     }
 
     @Inject(
-            method = "shouldRenderFace(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z",
+            method = "shouldRenderFace(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z",
             at = @At("HEAD"),
             cancellable = true
     )
     private void primeclient$exposeAllOreFaces(
             BlockAndTintGetter level,
-            BlockPos pos,
             BlockState state,
             Direction direction,
             BlockPos neighborPos,
