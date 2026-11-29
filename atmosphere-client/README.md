@@ -7,9 +7,9 @@ PrimeClient is a client-side Fabric mod for Minecraft Java 26.3 with a dark navy
 - Press **Right Shift** to open or close the ClickGUI.
 - Drag a category header to move that category panel independently.
 - **Left-click** a module row to enable or disable it.
-- **Right-click** a module row to expand its settings.
-- Click boolean and mode settings to change them.
-- Click and drag number-setting bars to adjust values.
+- Click the **gear at the right edge** or **right-click** a module row to open its settings. Expanded panels stay open during the game session.
+- Click boolean settings to toggle them. Click modes to cycle; right-click a mode to cycle backwards.
+- Click and drag number-setting bars to adjust values. XRay rebuilds loaded chunk geometry when its filters change.
 - Press **Escape** to close the menu.
 
 ## Modules
