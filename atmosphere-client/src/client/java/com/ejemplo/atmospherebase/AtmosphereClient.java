@@ -2,7 +2,6 @@ package com.ejemplo.atmospherebase;
 
 import com.ejemplo.atmospherebase.gui.AtmosphereScreen;
 import com.ejemplo.atmospherebase.gui.HudRenderer;
-import com.ejemplo.atmospherebase.gui.WorldOverlayRenderer;
 import com.ejemplo.atmospherebase.module.ModuleManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
@@ -46,7 +45,6 @@ public final class AtmosphereClient implements ClientModInitializer {
                 (graphics, deltaTracker) -> HudRenderer.render(graphics)
         );
 
-        WorldOverlayRenderer.register();
     }
 
     public static AtmosphereClient getInstance() {
