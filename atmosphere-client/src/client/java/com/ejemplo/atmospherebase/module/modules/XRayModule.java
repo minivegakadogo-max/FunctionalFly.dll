@@ -79,6 +79,13 @@ public final class XRayModule extends Module {
                 || (path.startsWith("raw_") && path.endsWith("_block"));
     }
 
+    @Override
+    public void onSettingsChanged() {
+        if (isEnabled()) {
+            rebuildChunkGeometry();
+        }
+    }
+
     private static void rebuildChunkGeometry() {
         Minecraft client = Minecraft.getInstance();
         if (client.level != null) {
