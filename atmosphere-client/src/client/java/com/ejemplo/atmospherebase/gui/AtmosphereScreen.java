@@ -40,6 +40,7 @@ public final class AtmosphereScreen extends Screen {
     private int dragOffsetX;
     private int dragOffsetY;
     private NumberSetting draggingNumber;
+    private Module draggingNumberModule;
     private int draggingNumberPanelX;
 
     public AtmosphereScreen(ModuleManager manager) {
@@ -236,8 +237,10 @@ public final class AtmosphereScreen extends Screen {
                         if (mouseX >= x + 3 && mouseX <= x + width - 3
                                 && mouseY >= rowY && mouseY < rowY + height) {
                             handleSettingClick(setting, mouseX, x, width, button);
+                            module.onSettingsChanged();
                             if (setting instanceof NumberSetting number && button == InputConstants.MOUSE_BUTTON_LEFT) {
                                 draggingNumber = number;
+                                draggingNumberModule = module;
                                 draggingNumberPanelX = x;
                             }
                             return true;
@@ -287,6 +290,9 @@ public final class AtmosphereScreen extends Screen {
 
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && draggingNumber != null) {
             setNumberFromMouse(draggingNumber, event.x(), draggingNumberPanelX, panelWidth());
+            if (draggingNumberModule != null) {
+                draggingNumberModule.onSettingsChanged();
+            }
             return true;
         }
         return super.mouseDragged(event, deltaX, deltaY);
@@ -296,6 +302,7 @@ public final class AtmosphereScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent event) {
         draggingCategory = null;
         draggingNumber = null;
+        draggingNumberModule = null;
         return super.mouseReleased(event);
     }
 
