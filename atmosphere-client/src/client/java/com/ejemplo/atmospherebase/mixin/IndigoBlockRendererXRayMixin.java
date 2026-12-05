@@ -3,7 +3,6 @@ package com.ejemplo.atmospherebase.mixin;
 import com.ejemplo.atmospherebase.module.modules.XRayModule;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.util.TriState;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
