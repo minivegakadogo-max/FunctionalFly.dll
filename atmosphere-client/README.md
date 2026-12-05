@@ -1,4 +1,4 @@
-# PrimeClient 2.5.3 — Minecraft Java 26.3 / Fabric
+# PrimeClient 2.5.4 — Minecraft Java 26.3 / Fabric
 
 PrimeClient is a client-side Fabric mod for Minecraft Java 26.3 with a dark navy, blue, royal-blue and light-blue interface.
 
@@ -15,8 +15,8 @@ PrimeClient is a client-side Fabric mod for Minecraft Java 26.3 with a dark navy
 ## Modules
 
 ### Visual
-- **ESP:** native glowing outlines for nearby players and living mobs. Configure range, players, mobs and invisible targets by opening the module settings. The native outline avoids the custom render pipeline that caused render-pass crashes.
-- **XRay:** removes unselected block model geometry and, by default, fluid geometry from client chunk rendering. Configure each ore family, raw ore blocks and fluid visibility in the module settings. Chunk geometry is rebuilt when XRay is toggled.
+- **ESP:** forces Minecraft's native outline query for nearby players and living mobs. Configure range, players, mobs and invisible targets in the module settings. No custom color-attachment or RenderType pipeline is used.
+- **XRay:** uses Fabric 26.3's Indigo quad transformation path, not vanilla ModelBlockRenderer. Non-selected terrain quads are removed before entering the chunk mesh, selected ore faces bypass face culling and ambient occlusion, and the section visibility graph is kept open. Configure each ore family, raw ore blocks and fluid visibility in the module settings. Loaded chunk geometry is rebuilt when XRay or its filters change.
 
 XRay works only with block states and chunks already received by the client. A server-side anti-XRay system may replace or hide ore states before the client receives them.
 
@@ -42,7 +42,7 @@ gradle --no-daemon clean build
 
 The compiled mod is written to:
 
-`build/libs/prime-client-2.5.3.jar`
+`build/libs/prime-client-2.5.4.jar`
 
 GitHub Actions also builds the project and uploads an artifact named `prime-client-26.3`.
 
@@ -51,7 +51,7 @@ GitHub Actions also builds the project and uploads an artifact named `prime-clie
 1. Install Minecraft Java 26.3.
 2. Install Fabric Loader for Minecraft 26.3.
 3. Put a compatible Fabric API 26.3 jar in `.minecraft/mods`.
-4. Copy `prime-client-2.5.3.jar` into `.minecraft/mods`.
+4. Copy `prime-client-2.5.4.jar` into `.minecraft/mods`.
 5. Launch the Fabric 26.3 profile.
 6. Press **Right Shift** to open PrimeClient.
 
