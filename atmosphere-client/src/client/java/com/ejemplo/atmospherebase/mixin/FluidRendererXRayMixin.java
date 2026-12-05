@@ -26,4 +26,16 @@ public abstract class FluidRendererXRayMixin {
             callbackInfo.cancel();
         }
     }
+
+    @Inject(method = "isFaceOccludedByNeighbor", at = @At("HEAD"), cancellable = true)
+    private static void primeclient$showFluidFacesThroughHiddenTerrain(
+            net.minecraft.core.Direction direction,
+            float height,
+            BlockState neighbor,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> callbackInfo
+    ) {
+        if (XRayModule.isXrayActive() && !XRayModule.isOreBlock(neighbor)) {
+            callbackInfo.setReturnValue(false);
+        }
+    }
 }
