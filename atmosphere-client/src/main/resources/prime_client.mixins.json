@@ -4,9 +4,10 @@
   "package": "com.ejemplo.atmospherebase.mixin",
   "client": [
     "NoFallPacketMixin",
-    "BlockStateXRayMixin",
-    "ModelBlockRendererXRayMixin",
-    "FluidRendererXRayMixin"
+    "IndigoBlockRendererXRayMixin",
+    "VisGraphXRayMixin",
+    "FluidRendererXRayMixin",
+    "EntityESPXRayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
