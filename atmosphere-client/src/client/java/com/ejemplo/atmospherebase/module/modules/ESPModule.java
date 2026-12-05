@@ -1,5 +1,6 @@
 package com.ejemplo.atmospherebase.module.modules;
 
+import com.ejemplo.atmospherebase.AtmosphereClient;
 import com.ejemplo.atmospherebase.module.BooleanSetting;
 import com.ejemplo.atmospherebase.module.Category;
 import com.ejemplo.atmospherebase.module.Module;
@@ -9,80 +10,48 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-
 public final class ESPModule extends Module {
     private final NumberSetting range = add(new NumberSetting("Range", 64.0, 8.0, 128.0, 4.0));
     private final BooleanSetting players = add(new BooleanSetting("Players", true));
     private final BooleanSetting mobs = add(new BooleanSetting("Mobs", true));
     private final BooleanSetting invisible = add(new BooleanSetting("Invisible", false));
 
-    private final Map<Entity, Boolean> originalGlow = new IdentityHashMap<>();
-
     public ESPModule() {
-        super("ESP", "Uses Minecraft's native entity glow outline for stable through-wall ESP.", Category.VISUAL, false);
+        super("ESP", "Forces vanilla entity outline rendering for selected nearby entities.", Category.VISUAL, false);
     }
 
-    @Override
-    public void onTick(Minecraft client) {
-        if (client.player == null || client.level == null) {
-            restoreGlow();
-            return;
+    public static boolean shouldRenderOutline(Entity entity) {
+        ESPModule module = getModule();
+        if (module == null || !module.isEnabled()) {
+            return false;
         }
 
-        Set<Entity> glowingThisTick = Collections.newSetFromMap(new IdentityHashMap<>());
-
-        for (Entity entity : client.level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity living) || living == client.player || !living.isAlive()) {
-                continue;
-            }
-
-            boolean isPlayer = entity instanceof Player;
-            if ((isPlayer && !players.isOn()) || (!isPlayer && !mobs.isOn())) {
-                continue;
-            }
-            if (!invisible.isOn() && entity.isInvisible()) {
-                continue;
-            }
-            if (client.player.distanceTo(entity) > range.number()) {
-                continue;
-            }
-
-            boolean wasGlowing = originalGlow.computeIfAbsent(entity, Entity::isCurrentlyGlowing);
-            if (!wasGlowing) {
-                entity.setGlowingTag(true);
-            }
-            glowingThisTick.add(entity);
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.level == null || entity == client.player
+                || entity.level() != client.level || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+            return false;
         }
 
-        Iterator<Map.Entry<Entity, Boolean>> tracked = originalGlow.entrySet().iterator();
-        while (tracked.hasNext()) {
-            Map.Entry<Entity, Boolean> entry = tracked.next();
-            if (!glowingThisTick.contains(entry.getKey())) {
-                if (!entry.getValue()) {
-                    entry.getKey().setGlowingTag(false);
-                }
-                tracked.remove();
-            }
+        boolean isPlayer = entity instanceof Player;
+        if ((isPlayer && !module.players.isOn()) || (!isPlayer && !module.mobs.isOn())) {
+            return false;
         }
+
+        return client.player.distanceTo(entity) <= module.range.number();
     }
 
-    private void restoreGlow() {
-        for (Map.Entry<Entity, Boolean> entry : originalGlow.entrySet()) {
-            if (!entry.getValue()) {
-                entry.getKey().setGlowingTag(false);
-            }
-        }
-        originalGlow.clear();
+    public static boolean shouldRevealInvisible(Entity entity) {
+        ESPModule module = getModule();
+        return module != null && module.isEnabled() && module.invisible.isOn()
+                && shouldRenderOutline(entity);
     }
 
-    @Override
-    protected void onDisable() {
-        restoreGlow();
+    private static ESPModule getModule() {
+        try {
+            return AtmosphereClient.getInstance().moduleManager().getModule(ESPModule.class);
+        } catch (IllegalStateException ignored) {
+            return null;
+        }
     }
 
     @Override
