@@ -1,0 +1,99 @@
+name: Build PrimeXray DLL
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-xray-fate.yml'
+      - 'XRAY_BUILD.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: primexray-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and verify Windows x64 overlay
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Nickel source and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: Mitsuaaki/nickel-client
+          ref: c25bfe3c6b4ef389f0e23656b994cb68951f6c76
+          path: nickel-source
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify generated source inputs
+        shell: pwsh
+        run: |
+          python nickel-source/tools/sync_catalog.py --check
+          if ($LASTEXITCODE -ne 0) { throw 'Module catalog check failed' }
+          python nickel-source/tools/check_tracked_inputs.py
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked input check failed' }
+
+      - name: Configure CMake
+        run: cmake -S nickel-source -B nickel-source/build
+
+      - name: Build overlay and offline checks
+        run: cmake --build nickel-source/build --config Release --parallel
+
+      - name: Run upstream offline tests
+        run: ctest --test-dir nickel-source/build -C Release --output-on-failure
+
+      - name: Verify and package DLL
+        shell: pwsh
+        run: |
+          $dll = Join-Path $PWD 'nickel-source/build/Release/Nickel.Overlay.dll'
+          if (!(Test-Path -LiteralPath $dll)) { throw "Overlay DLL was not produced: $dll" }
+          $item = Get-Item -LiteralPath $dll
+          if ($item.Length -lt 200000) { throw "DLL is unexpectedly small: $($item.Length) bytes" }
+          $bytes = [System.IO.File]::ReadAllBytes($dll)
+          if ($bytes.Length -lt 256) { throw 'DLL is too short to be a valid PE image' }
+          $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+          if ($pe -lt 64 -or $pe + 6 -gt $bytes.Length) { throw 'Invalid PE header offset' }
+          if ([BitConverter]::ToUInt32($bytes, $pe) -ne 0x00004550) { throw 'Missing PE signature' }
+          $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+          if ($machine -ne 0x8664) { throw ('Expected AMD64 DLL, found machine 0x{0:X4}' -f $machine) }
+          $stage = Join-Path $PWD 'dist/PrimeXray'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -LiteralPath $dll -Destination (Join-Path $stage 'Nickel.Overlay.dll')
+          Copy-Item -LiteralPath 'nickel-source/LICENSE' -Destination (Join-Path $stage 'LICENSE')
+          Copy-Item -LiteralPath 'nickel-source/THIRD_PARTY_NOTICES.md' -Destination (Join-Path $stage 'THIRD_PARTY_NOTICES.md')
+          $hash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+          $info = @(
+            'PrimeXray Bedrock X-Ray overlay build'
+            'Binary: Nickel.Overlay.dll (Windows AMD64)'
+            'Nickel source commit: c25bfe3c6b4ef389f0e23656b994cb68951f6c76'
+            'Source: https://github.com/Mitsuaaki/nickel-client/tree/c25bfe3c6b4ef389f0e23656b994cb68951f6c76'
+            'License: GNU GPL v3.0; see LICENSE and THIRD_PARTY_NOTICES.md.'
+            ('SHA256: ' + $hash)
+            'X-Ray menu: Right Shift > Visuals > Xray; toggle the module to enable or disable it.'
+            'Explicit source profiles: Bedrock 1.26.62.1, 1.26.63.1 and 1.26.65.1.'
+            'Bedrock 26.66 is not an explicit hash-validated profile in this source snapshot. The signature resolver attempts adaptation and refuses hooks when it cannot verify required game functions.'
+            'The DLL has a DllMain startup worker. Fate Injector / LoadLibrary runtime injection was not tested by this CI build.'
+            'CI verifies PE format, Windows AMD64 architecture, compilation and offline tests only. It does not launch Minecraft.'
+          )
+          Set-Content -LiteralPath (Join-Path $stage 'BUILD-INFO.txt') -Value $info -Encoding utf8
+          Get-FileHash -LiteralPath (Join-Path $stage 'Nickel.Overlay.dll') -Algorithm SHA256
+
+      - name: Upload PrimeXray artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimeXray-Bedrock-DLL
+          path: dist/PrimeXray/*
+          if-no-files-found: error
+          retention-days: 30
