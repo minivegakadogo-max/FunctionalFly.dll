@@ -1,3 +1,14 @@
+# Bedrock client builds
+
+This repository contains two separate experiments:
+
+- **PrimeXray / Fate build:** a standalone `Nickel.Overlay.dll` build pipeline for the Bedrock X-Ray menu. See [XRAY_BUILD.md](XRAY_BUILD.md). The binary is built from the pinned GPL-3.0 Nickel source, not from the FlyPremium source.
+- **FlyPremium:** the original LeviLamina flight module described below. It is not a standalone Fate Injector DLL.
+
+The X-Ray build targets Windows x64. Its build job verifies compilation and offline tests; it does not launch Minecraft, so in-game support for a newly released Bedrock build still needs a local test.
+
+---
+
 # FlyPremium — Bedrock 26.60 client mod
 
 Native LeviLamina client mod. Press `X` in a loaded world to toggle the player's native `MayFly` and `Flying` abilities. Press `X` again to restore the values captured when the player was first detected. It uses LeviLamina client APIs rather than hard-coded game offsets.
