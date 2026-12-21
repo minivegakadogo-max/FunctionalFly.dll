@@ -3,7 +3,7 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 echo ============================================================
-echo SurvivalFly - LeviLamina 26.60 API / Windows x64
+echo SurvivalFly - LeviLamina 26.60.14 API / Windows x64
 echo ============================================================
 
 where xmake >nul 2>nul
@@ -24,7 +24,7 @@ if not exist "%VSWHERE%" (
 )
 
 set "VSROOT="
-for /f "usebackq tokens=*" %%I in (\`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath\`) do set "VSROOT=%%I"
+for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%I"
 if not defined VSROOT (
     echo [ERROR] MSVC x64 build tools were not found.
     goto :failed
