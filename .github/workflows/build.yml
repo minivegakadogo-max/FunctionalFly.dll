@@ -1,15 +1,22 @@
-name: Build FlyPremium (Bedrock 26.60)
+name: Build SurvivalFly (LeviLamina 26.60 API)
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - survival-fly-26.60
+    paths:
+      - "src/**"
+      - "manifest.json"
+      - "xmake.lua"
+      - "build.bat"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: flypremium-windows-build
+  group: survival-fly-windows-build
   cancel-in-progress: true
 
 jobs:
@@ -29,9 +36,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/AppData/Local/.xmake
-          key: xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'build/xmake-repo/**') }}
+          key: survival-fly-${{ runner.os }}-${{ hashFiles('xmake.lua') }}
           restore-keys: |
-            xmake-${{ runner.os }}-
+            survival-fly-${{ runner.os }}-
 
       - name: Setup LLVM 22
         uses: ZhongRuoyu/setup-llvm@v0
@@ -59,19 +66,20 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          $dll = Get-ChildItem -Path bin -Filter FlyPremium.dll -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $dll) { throw 'FlyPremium.dll was not produced.' }
-          New-Item -ItemType Directory -Force dist/FlyPremium | Out-Null
-          Copy-Item $dll.FullName dist/FlyPremium/FlyPremium.dll -Force
-          Copy-Item manifest.json dist/FlyPremium/manifest.json -Force
+          $dll = Get-ChildItem -Path bin -Filter SurvivalFly.dll -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $dll) { throw 'SurvivalFly.dll was not produced.' }
+          New-Item -ItemType Directory -Force dist/SurvivalFly | Out-Null
+          Copy-Item $dll.FullName dist/SurvivalFly/SurvivalFly.dll -Force
+          Copy-Item manifest.json dist/SurvivalFly/manifest.json -Force
 
-      - name: Upload DLL, manifest and build log
+      - name: Upload DLL, manifest and build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: FlyPremium-bedrock-26.60-win-x64
+          name: SurvivalFly-bedrock-26.60-win-x64
           path: |
-            dist/FlyPremium/**
+            dist/SurvivalFly/**
             build/build.log
             build/configure.log
           if-no-files-found: warn
+          retention-days: 30
