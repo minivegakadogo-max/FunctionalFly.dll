@@ -1,15 +1,78 @@
-#include <string_view>
-#include <vector>
+#include <atomic>
+#include <Windows.h>
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/client/ClientExitLevelEvent.h"
 #include "ll/api/event/client/ClientJoinLevelEvent.h"
+#include "ll/api/event/world/ClientLevelTickEvent.h"
 #include "ll/api/input/KeyRegistry.h"
 #include "ll/api/mod/NativeMod.h"
 #include "ll/api/mod/RegisterHelper.h"
 #include "mc/client/game/IClientInstance.h"
 #include "mc/client/player/LocalPlayer.h"
 #include "mc/world/actor/player/AbilitiesIndex.h"
+#include "modmenu/ModMenuApi.h"
+
+namespace {
+std::atomic_bool gForceFlight{false};
+std::atomic_bool gMenuRegistered{false};
+
+int menuGetFlight(void*) {
+    return gForceFlight.load(std::memory_order_relaxed) ? 1 : 0;
+}
+
+void menuSetFlight(void*, int enabled) {
+    gForceFlight.store(enabled != 0, std::memory_order_relaxed);
+}
+
+ModMenuApi const* getModMenuApi() {
+    HMODULE module = GetModuleHandleW(L"ModMenuBE.dll");
+    if (!module) return nullptr;
+
+    auto getApi = reinterpret_cast<ModMenu_GetApiFn>(
+        GetProcAddress(module, "ModMenu_GetApi")
+    );
+    return getApi ? getApi(1) : nullptr;
+}
+
+bool registerModMenuScreen() {
+    if (gMenuRegistered.load(std::memory_order_acquire)) return true;
+
+    auto const* api = getModMenuApi();
+    if (!api || api->version < 1 || !api->beginScreen || !api->addBool) {
+        return false;
+    }
+
+    if (!api->beginScreen("FlyPremium", "Fly Premium")) {
+        return false;
+    }
+
+    const int added = api->addBool(
+        "FlyPremium",
+        "force-flight",
+        "Force Flight",
+        "Reapplies the local MayFly and Flying flags on every client level tick.",
+        &menuGetFlight,
+        &menuSetFlight,
+        nullptr
+    );
+
+    if (!added) {
+        if (api->unregister) api->unregister("FlyPremium");
+        return false;
+    }
+
+    gMenuRegistered.store(true, std::memory_order_release);
+    return true;
+}
+
+void unregisterModMenuScreen() {
+    if (auto const* api = getModMenuApi(); api && api->unregister) {
+        api->unregister("FlyPremium");
+    }
+    gMenuRegistered.store(false, std::memory_order_release);
+}
+} // namespace
 
 class FlyPremiumMod final {
 public:
@@ -18,7 +81,9 @@ public:
         return mod;
     }
 
-    bool load() { return true; }
+    bool load() {
+        return true;
+    }
 
     bool enable() {
         auto mod = ll::mod::NativeMod::current();
@@ -31,30 +96,58 @@ public:
         }
 
         key.registerButtonDownHandler([this](::FocusImpact, ::IClientInstance& client) {
-            toggleFlight(client);
+            mClient = &client;
+            const bool next = !gForceFlight.load(std::memory_order_relaxed);
+            gForceFlight.store(next, std::memory_order_relaxed);
+            updateFlight(client);
         });
 
         auto& events = ll::event::EventBus::getInstance();
+
         events.emplaceListener<ll::event::ClientJoinLevelEvent>(
             [this](ll::event::ClientJoinLevelEvent& event) {
                 resetTracking();
-                event.player().sendMessage("[Fly Premium] World loaded. Press X to toggle flight.");
-            }
-        );
-        events.emplaceListener<ll::event::ClientExitLevelEvent>(
-            [this](ll::event::ClientExitLevelEvent&) {
-                resetTracking();
+                mClient = &event.self();
+                event.player().sendMessage(
+                    "[Fly Premium] Loaded. Open ModMenuBE (F8) and enable Force Flight, or press X."
+                );
             }
         );
 
-        mod->getLogger().info("Fly Premium loaded. Press X in a world to toggle flight.");
+        events.emplaceListener<ll::event::ClientExitLevelEvent>(
+            [this](ll::event::ClientExitLevelEvent&) {
+                gForceFlight.store(false, std::memory_order_relaxed);
+                restoreOriginalAbilities();
+                mClient = nullptr;
+            }
+        );
+
+        events.emplaceListener<ll::event::ClientLevelTickEvent>(
+            [this](ll::event::ClientLevelTickEvent&) {
+                if (!gMenuRegistered.load(std::memory_order_acquire)) {
+                    registerModMenuScreen();
+                }
+
+                if (mClient) {
+                    updateFlight(*mClient);
+                }
+            }
+        );
+
+        registerModMenuScreen();
+        mod->getLogger().info(
+            "Fly Premium loaded. ModMenuBE config: Force Flight. Fallback toggle: X."
+        );
         return true;
     }
 
     bool disable() {
+        gForceFlight.store(false, std::memory_order_relaxed);
         restoreOriginalAbilities();
+        unregisterModMenuScreen();
+
         if (auto mod = ll::mod::NativeMod::current()) {
-            mod->getLogger().info("Fly Premium disabled; original abilities restored when available.");
+            mod->getLogger().info("Fly Premium disabled; original local abilities restored when available.");
         }
         return true;
     }
@@ -64,52 +157,68 @@ public:
     }
 
 private:
-    LocalPlayer* mTrackedPlayer = nullptr;
-    bool mFlyEnabled = false;
+    ::IClientInstance* mClient = nullptr;
+    ::LocalPlayer* mTrackedPlayer = nullptr;
+    bool mCapturedOriginal = false;
+    bool mApplied = false;
     bool mOriginalMayFly = false;
     bool mOriginalFlying = false;
 
-    void toggleFlight(::IClientInstance& client) {
+    void updateFlight(::IClientInstance& client) {
         auto* player = client.getLocalPlayer();
-        if (!player) {
-            if (auto mod = ll::mod::NativeMod::current()) {
-                mod->getLogger().warn("X ignored: local player is not ready yet.");
-            }
-            return;
-        }
+        if (!player) return;
 
         if (player != mTrackedPlayer) {
-            resetTracking();
+            // A respawn or world transition invalidates the previous player pointer.
+            // Never dereference that old pointer; capture the new local player's state.
             mTrackedPlayer = player;
-            mOriginalMayFly = player->getAbilities().getBool(AbilitiesIndex::MayFly);
-            mOriginalFlying = player->getAbilities().getBool(AbilitiesIndex::Flying);
+            mCapturedOriginal = false;
+            mApplied = false;
         }
 
-        if (!mFlyEnabled) {
+        if (gForceFlight.load(std::memory_order_relaxed)) {
+            if (!mCapturedOriginal) {
+                mOriginalMayFly = player->getAbilities().getBool(AbilitiesIndex::MayFly);
+                mOriginalFlying = player->getAbilities().getBool(AbilitiesIndex::Flying);
+                mCapturedOriginal = true;
+            }
+
+            // Reapply every client tick. This is a local ability-state attempt,
+            // not a server-authoritative bypass.
             player->setAbility(AbilitiesIndex::MayFly, true);
             player->setAbility(AbilitiesIndex::Flying, true);
-            mFlyEnabled = true;
-            player->sendMessage("[Fly Premium] Flight: ON");
+
+            if (!mApplied) {
+                player->sendMessage("[Fly Premium] Force Flight: ON");
+            }
+            mApplied = true;
             return;
         }
 
-        player->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
-        player->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
-        mFlyEnabled = false;
-        player->sendMessage("[Fly Premium] Flight: OFF");
+        if (mApplied && mCapturedOriginal) {
+            player->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
+            player->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
+            player->sendMessage("[Fly Premium] Force Flight: OFF");
+            mApplied = false;
+            mCapturedOriginal = false;
+        }
     }
 
     void restoreOriginalAbilities() {
-        if (mTrackedPlayer && mFlyEnabled) {
-            mTrackedPlayer->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
-            mTrackedPlayer->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
+        if (mClient && mTrackedPlayer && mApplied && mCapturedOriginal) {
+            auto* currentPlayer = mClient->getLocalPlayer();
+            if (currentPlayer == mTrackedPlayer) {
+                currentPlayer->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
+                currentPlayer->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
+            }
         }
         resetTracking();
     }
 
     void resetTracking() {
         mTrackedPlayer = nullptr;
-        mFlyEnabled = false;
+        mCapturedOriginal = false;
+        mApplied = false;
         mOriginalMayFly = false;
         mOriginalFlying = false;
     }
