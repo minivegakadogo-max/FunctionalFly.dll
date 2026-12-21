@@ -1,9 +1,9 @@
 #include <string_view>
-#include <vector>
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/client/ClientExitLevelEvent.h"
 #include "ll/api/event/client/ClientJoinLevelEvent.h"
+#include "ll/api/event/world/ClientLevelTickEvent.h"
 #include "ll/api/input/KeyRegistry.h"
 #include "ll/api/mod/NativeMod.h"
 #include "ll/api/mod/RegisterHelper.h"
@@ -11,10 +11,10 @@
 #include "mc/client/player/LocalPlayer.h"
 #include "mc/world/actor/player/AbilitiesIndex.h"
 
-class FlyPremiumMod final {
+class ForceFlyMod final {
 public:
-    static FlyPremiumMod& instance() {
-        static FlyPremiumMod mod;
+    static ForceFlyMod& instance() {
+        static ForceFlyMod mod;
         return mod;
     }
 
@@ -24,7 +24,7 @@ public:
         auto mod = ll::mod::NativeMod::current();
         if (!mod) return false;
 
-        auto& key = ll::input::KeyRegistry::getInstance().getOrCreateKey("fly-toggle", {'X'});
+        auto& key = ll::input::KeyRegistry::getInstance().getOrCreateKey("force-fly-toggle", {'X'});
         if (!key.isValid()) {
             mod->getLogger().error("Could not register the X key binding.");
             return false;
@@ -37,82 +37,101 @@ public:
         auto& events = ll::event::EventBus::getInstance();
         events.emplaceListener<ll::event::ClientJoinLevelEvent>(
             [this](ll::event::ClientJoinLevelEvent& event) {
-                resetTracking();
-                event.player().sendMessage("[Fly Premium] World loaded. Press X to toggle flight.");
+                restoreAndForgetPlayer();
+                capturePlayer(static_cast<LocalPlayer*>(&event.player()));
+                event.player().sendMessage("[ForceFly] World loaded. Press X to force flight.");
+            }
+        );
+        events.emplaceListener<ll::event::ClientLevelTickEvent>(
+            [this](ll::event::ClientLevelTickEvent&) {
+                enforceFlight();
             }
         );
         events.emplaceListener<ll::event::ClientExitLevelEvent>(
             [this](ll::event::ClientExitLevelEvent&) {
-                resetTracking();
+                restoreAndForgetPlayer();
             }
         );
 
-        mod->getLogger().info("Fly Premium loaded. Press X in a world to toggle flight.");
+        mod->getLogger().info("ForceFly loaded. Press X to toggle survival flight.");
         return true;
     }
 
     bool disable() {
-        restoreOriginalAbilities();
+        restoreAndForgetPlayer();
         if (auto mod = ll::mod::NativeMod::current()) {
-            mod->getLogger().info("Fly Premium disabled; original abilities restored when available.");
+            mod->getLogger().info("ForceFly disabled; original abilities restored when available.");
         }
         return true;
     }
 
-    bool unload() {
-        return disable();
-    }
+    bool unload() { return disable(); }
 
 private:
-    LocalPlayer* mTrackedPlayer = nullptr;
-    bool mFlyEnabled = false;
+    LocalPlayer* mPlayer = nullptr;
+    bool mEnabled = false;
     bool mOriginalMayFly = false;
     bool mOriginalFlying = false;
+
+    void capturePlayer(LocalPlayer* player) {
+        if (!player) return;
+        mPlayer = player;
+        mOriginalMayFly = player->getAbilities().getBool(AbilitiesIndex::MayFly);
+        mOriginalFlying = player->getAbilities().getBool(AbilitiesIndex::Flying);
+        mEnabled = false;
+    }
 
     void toggleFlight(::IClientInstance& client) {
         auto* player = client.getLocalPlayer();
         if (!player) {
             if (auto mod = ll::mod::NativeMod::current()) {
-                mod->getLogger().warn("X ignored: local player is not ready yet.");
+                mod->getLogger().warn("X ignored: local player is not ready.");
             }
             return;
         }
 
-        if (player != mTrackedPlayer) {
-            resetTracking();
-            mTrackedPlayer = player;
-            mOriginalMayFly = player->getAbilities().getBool(AbilitiesIndex::MayFly);
-            mOriginalFlying = player->getAbilities().getBool(AbilitiesIndex::Flying);
+        if (player != mPlayer) {
+            restoreAndForgetPlayer();
+            capturePlayer(player);
         }
 
-        if (!mFlyEnabled) {
-            player->setAbility(AbilitiesIndex::MayFly, true);
-            player->setAbility(AbilitiesIndex::Flying, true);
-            mFlyEnabled = true;
-            player->sendMessage("[Fly Premium] Flight: ON");
+        if (!mEnabled) {
+            mEnabled = true;
+            enforceFlight();
+            player->sendMessage("[ForceFly] Flight: ON");
             return;
         }
 
-        player->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
-        player->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
-        mFlyEnabled = false;
-        player->sendMessage("[Fly Premium] Flight: OFF");
+        restoreOriginalAbilities();
+        player->sendMessage("[ForceFly] Flight: OFF");
+    }
+
+    void enforceFlight() {
+        if (!mEnabled || !mPlayer) return;
+
+        auto& abilities = mPlayer->getAbilities();
+        if (!abilities.getBool(AbilitiesIndex::MayFly)) {
+            mPlayer->setAbility(AbilitiesIndex::MayFly, true);
+        }
+        if (!abilities.getBool(AbilitiesIndex::Flying)) {
+            mPlayer->setAbility(AbilitiesIndex::Flying, true);
+        }
     }
 
     void restoreOriginalAbilities() {
-        if (mTrackedPlayer && mFlyEnabled) {
-            mTrackedPlayer->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
-            mTrackedPlayer->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
-        }
-        resetTracking();
+        if (!mPlayer || !mEnabled) return;
+        mPlayer->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
+        mPlayer->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
+        mEnabled = false;
     }
 
-    void resetTracking() {
-        mTrackedPlayer = nullptr;
-        mFlyEnabled = false;
+    void restoreAndForgetPlayer() {
+        restoreOriginalAbilities();
+        mPlayer = nullptr;
+        mEnabled = false;
         mOriginalMayFly = false;
         mOriginalFlying = false;
     }
 };
 
-LL_REGISTER_MOD(FlyPremiumMod, FlyPremiumMod::instance());
+LL_REGISTER_MOD(ForceFlyMod, ForceFlyMod::instance());
