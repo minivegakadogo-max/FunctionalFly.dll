@@ -1,0 +1,58 @@
+name: Build CpsOverlay 26.71
+
+on:
+  push:
+    branches:
+      - cps-overlay-26.71
+    paths:
+      - "cps-overlay/**"
+      - ".github/workflows/build-cps-overlay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows x64 DLL
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile and package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceRoot = Join-Path $env:GITHUB_WORKSPACE 'cps-overlay'
+          $buildRoot = Join-Path $env:GITHUB_WORKSPACE 'build\CpsOverlay'
+          $packageRoot = Join-Path $env:GITHUB_WORKSPACE 'build\package\CpsOverlay'
+          New-Item -ItemType Directory -Force -Path $buildRoot, $packageRoot | Out-Null
+
+          Push-Location $sourceRoot
+          try {
+            cl /nologo /LD /MT /O2 /EHsc /std:c++20 /utf-8 /W4 /Fo"$buildRoot\CpsOverlay.obj" src\CpsOverlay.cpp /Fe:"$buildRoot\CpsOverlay.dll"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          finally {
+            Pop-Location
+          }
+
+          Copy-Item (Join-Path $sourceRoot 'manifest.json') (Join-Path $packageRoot 'manifest.json') -Force
+          Copy-Item (Join-Path $buildRoot 'CpsOverlay.dll') (Join-Path $packageRoot 'CpsOverlay.dll') -Force
+          $archive = Join-Path $env:GITHUB_WORKSPACE 'build\CpsOverlay-Bedrock-26.71.zip'
+          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $archive -Force
+          Get-FileHash $archive -Algorithm SHA256 | Format-List
+
+      - name: Upload compiled mod package
+        uses: actions/upload-artifact@v4
+        with:
+          name: CpsOverlay-Bedrock-26.71
+          path: build/CpsOverlay-Bedrock-26.71.zip
+          if-no-files-found: error
+          retention-days: 30
