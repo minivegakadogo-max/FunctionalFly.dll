@@ -18,6 +18,10 @@ if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
+if is_plat("windows") then
+    set_toolchains("clang-cl")
+end
+
 target("FlyPremium")
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker")
@@ -39,7 +43,6 @@ target("FlyPremium")
             "-Wno-pragma-system-header-outside-header",
             {tools = {"clang_cl"}}
         )
-        set_toolchains("clang-cl")
         add_shflags("/IGNORE:4217")
     end
 
