@@ -1,4 +1,4 @@
-# SurvivalFly — Bedrock 26.60 API build
+# SurvivalFly — LeviLamina 26.60.14
 
 A client-side LeviLamina mod that toggles the local player's flight abilities and reapplies them on each client level tick while enabled.
 
@@ -12,9 +12,9 @@ A client-side LeviLamina mod that toggles the local player's flight abilities an
 
 ## Compatibility
 
-- Build target: Windows x64, LeviLamina 26.60 API.
+- Build target: Windows x64, LeviLamina client 26.60.14.
 - The package in this branch is **not certified for Minecraft Bedrock 26.71**.
-- As of this build, the upstream LeviLamina release available to this project is 26.60.14. A new Bedrock hotfix does not automatically imply a compatible LeviLamina client build.
+- A new Bedrock hotfix does not automatically imply a compatible LeviLamina client build.
 - A successful compile only verifies the selected toolchain and API. It does not prove that the DLL will load or work inside another Bedrock version.
 
 ## Multiplayer behavior
@@ -41,7 +41,7 @@ The output is staged under `dist/SurvivalFly/`. GitHub Actions uploads the same 
 
 ## Install
 
-1. Install a Bedrock version that is supported by the matching LeviLamina client build.
+1. Install a Bedrock version that is supported by LeviLamina 26.60.14.
 2. Enable LeviLamina in the LeviLauncher instance.
 3. Import the build artifact ZIP or copy the `SurvivalFly` folder into that instance's `mods` directory.
 4. Launch the matching game build, enter a world and press **X**.
