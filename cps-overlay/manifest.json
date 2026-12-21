@@ -1,0 +1,8 @@
+{
+  "name": "CpsOverlay",
+  "entry": "CpsOverlay.dll",
+  "version": "1.1.0",
+  "type": "preload-native",
+  "platform": "win-x64",
+  "author": "Kadogo"
+}
