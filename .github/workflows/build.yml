@@ -46,14 +46,14 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
-          xmake --confirm=yes -j2 f -c -p windows -a x64 -m release --target_type=client -v 2>&1 | Tee-Object -FilePath build/configure.log
+          xmake f -c -a x64 -m release -p windows -v -y --target_type=client 2>&1 | Tee-Object -FilePath build/configure.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
-          xmake --confirm=yes -j2 -v 2>&1 | Tee-Object -FilePath build/build.log
+          xmake -j2 -v -y 2>&1 | Tee-Object -FilePath build/build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Stage packaged mod
