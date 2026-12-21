@@ -11,7 +11,7 @@ option("target_type")
     set_values("client")
 option_end()
 
-add_requires("levilamina 26.60.0", {configs = {target_type = "client"}})
+add_requires("levilamina 26.60.14", {configs = {target_type = "client"}})
 add_requires("levibuildscript 0.6.1")
 
 if not has_config("vs_runtime") then
