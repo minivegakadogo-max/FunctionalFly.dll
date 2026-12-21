@@ -1,9 +1,9 @@
-name: Build FlyPremium (Bedrock 26.60)
+name: Build FlyPremium (26.60 SDK)
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, flypremium-menu-26.60-sdk]
 
 permissions:
   contents: read
