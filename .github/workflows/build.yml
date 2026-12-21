@@ -33,7 +33,6 @@ jobs:
           key: xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'build/xmake-repo/**') }}
           restore-keys: |
             xmake-${{ runner.os }}-
-          save-always: true
 
       - name: Setup LLVM 22
         uses: ZhongRuoyu/setup-llvm@v0
