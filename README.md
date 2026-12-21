@@ -15,17 +15,19 @@ When enabled, FlyPremium captures the local player's original `MayFly` and `Flyi
 
 ## Important version compatibility
 
-- Build SDK pinned by this repository: LeviLamina client 26.60.0, using the existing `feat/26.60` source commit.
-- Minecraft Bedrock 26.71: **not validated and not claimed as supported**. The official LeviLamina releases checked for this build only publish the 26.60 line; do not treat a 26.60 DLL as a verified 26.71 binary.
+- Build SDK pinned by this repository: LeviLamina client **26.60.14**, Windows x64.
+- Minecraft Bedrock 26.71: **not validated and not claimed as supported**. A 26.60.14 DLL must not be treated as a verified 26.71 binary.
 - Target: Windows x64 client through LeviLauncher.
 
 ## Build
 
-GitHub Actions uses a Windows 2022 runner, Visual Studio C++ tools, LLVM 22 and XMake. Pushes to `main` and this feature branch trigger a build. On success, download the Actions artifact:
+GitHub Actions uses a Windows 2022 runner, Visual Studio C++ tools, LLVM 22 and XMake. Dependency compilation is limited to two parallel jobs to reduce peak memory use. Failed LeviLamina package-install logs are included in the diagnostic artifact.
 
-`FlyPremium-bedrock-26.60-win-x64`
+On success, download the Actions artifact:
 
-It contains `FlyPremium.dll` and `manifest.json`.
+`FlyPremium-bedrock-26.60.14-win-x64`
+
+It contains `FlyPremium.dll` and `manifest.json`. If compilation fails, it contains the available configure/build and package-install diagnostics instead.
 
 ## Install and use
 
@@ -37,9 +39,9 @@ It contains `FlyPremium.dll` and `manifest.json`.
 
 If ModMenuBE is not installed, the X hotkey still works; the graphical settings entry will not be available.
 
-## What the flight switch does
+## What the flight switch does — and does not do
 
-The mod changes the local player's native `MayFly` and `Flying` ability flags and reapplies them on client ticks. This makes repeated local attempts if the game resets those flags. It cannot grant server-authoritative flight: a remote server may reject movement or overwrite the abilities, so flight is not guaranteed on multiplayer servers.
+The mod changes the local player's native `MayFly` and `Flying` ability flags and reapplies them on client ticks. This is a local client-side attempt. It does **not** forge movement packets, change server authority, or bypass anticheat. In multiplayer, the server can reject movement or overwrite abilities, which can cause rubberbanding. Server flight requires the server owner to grant the ability or install a server-side permission/mod.
 
 ## Build prerequisites for local compilation
 
