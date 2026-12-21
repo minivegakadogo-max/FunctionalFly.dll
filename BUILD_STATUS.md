@@ -1,10 +1,11 @@
-# Build status — Bedrock 26.60
+# Build status — FlyPremium 0.3.0
 
-The source project and Windows GitHub Actions workflow are committed to the repository.
+- Branch: `flypremium-menu-26.60-sdk`
+- Target SDK: LeviLamina 26.60.0 client, Windows x64.
+- Features: ModMenuBE `Force Flight` checkbox, X hotkey fallback, per-client-tick reapplication of `MayFly` and `Flying`, restoration of captured local ability values when disabled.
+- ModMenuBE integration: C API loaded dynamically; ModMenuBE is an optional separate mod.
+- Bedrock 26.71: not verified. The current published LeviLamina SDK/release line checked for this build is 26.60.x.
+- Workflow: `.github/workflows/build.yml`
+- Expected artifact: `FlyPremium-bedrock-26.60-win-x64`
 
-- Target: Windows x64 client mod for Bedrock 26.60.
-- LeviLamina source commit: `6c5ea1f45a93e4c8b5d887d7419707b4fe8ecd04`.
-- Build workflow: `.github/workflows/build.yml`.
-- Expected artifact: `FlyPremium-bedrock-26.60-win-x64`.
-
-A DLL is not considered available until a successful Windows workflow has uploaded the artifact. This project produces a LeviLamina mod, not a standalone Fate Injector payload.
+A DLL is available only after the Windows GitHub Actions workflow completes successfully and uploads the artifact. Compilation success does not establish multiplayer-server flight support.
