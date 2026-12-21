@@ -44,6 +44,7 @@ target("FlyPremium")
     end
 
     add_packages("levilamina")
+    add_includedirs("third_party/modmenube/include")
     set_kind("shared")
     set_languages("c++20")
     set_symbols("debug")
