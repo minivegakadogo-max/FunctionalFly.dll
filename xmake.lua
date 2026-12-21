@@ -2,7 +2,7 @@ add_rules("mode.debug", "mode.release")
 set_xmakever("3.0.0")
 
 local local_repo = path.join(os.scriptdir(), "build", "xmake-repo")
-add_repositories("flypremium-26.60 " .. local_repo)
+add_repositories("forcefly-26.60 " .. local_repo)
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
 option("target_type")
@@ -18,7 +18,7 @@ if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
-target("FlyPremium")
+target("ForceFly")
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker")
 
