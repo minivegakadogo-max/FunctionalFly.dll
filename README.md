@@ -1,49 +1,43 @@
-# Bedrock client builds
+# ForceFly — Survival flight
 
-This repository contains two separate experiments:
+A small LeviLamina client mod for Windows x64 Bedrock clients. Press **X** to request survival flight and keep the local player abilities enabled while the toggle is on.
 
-- **PrimeXray / Fate build:** a standalone `Nickel.Overlay.dll` build pipeline for the Bedrock X-Ray menu. See [XRAY_BUILD.md](XRAY_BUILD.md). The binary is built from the pinned GPL-3.0 Nickel source, not from the FlyPremium source.
-- **FlyPremium:** the original LeviLamina flight module described below. It is not a standalone Fate Injector DLL.
+## Features
 
-The X-Ray build targets Windows x64. Its build job verifies compilation and offline tests; it does not launch Minecraft, so in-game support for a newly released Bedrock build still needs a local test.
-
----
-
-# FlyPremium — Bedrock 26.60 client mod
-
-Native LeviLamina client mod. Press `X` in a loaded world to toggle the player's native `MayFly` and `Flying` abilities. Press `X` again to restore the values captured when the player was first detected. It uses LeviLamina client APIs rather than hard-coded game offsets.
+- X toggles flight on and off.
+- Captures the original `MayFly` and `Flying` values before enabling.
+- Rechecks the local player on every `ClientLevelTickEvent`.
+- Reapplies `MayFly=true` or `Flying=true` only when the current local value is false.
+- Restores captured values when toggled off, leaving the world, or disabling the mod.
 
 ## Compatibility
 
-- Target: Minecraft Bedrock 26.60, Windows x64 client.
-- LeviLamina source: `feat/26.60` pinned to `6c5ea1f45a93e4c8b5d887d7419707b4fe8ecd04`.
-- Loader: LeviLamina client through LeviLauncher.
-- This is a LeviLamina mod module, not a standalone Fate Injector DLL.
+- Built against LeviLamina 26.60.0 / Bedrock client 1.26.60.5.
+- Windows x64 client.
+- Not a Bedrock 26.71 build. The official LeviLamina compatibility list does not currently list a 26.71 client target.
+- This module uses the documented LeviLamina `Player::setAbility` API. A remote server can reject or overwrite a client-side ability change. Reapplying local ability state does not guarantee survival flight on a server and does not prevent server movement corrections.
 
-## Build prerequisites
+## Prerequisites
 
 - Windows 10/11 x64.
-- Visual Studio 2022 or Build Tools with Desktop development with C++, MSVC x64 tools and Windows SDK.
-- LLVM 22 with `clang-cl` on PATH.
-- XMake 3.0.0 or newer.
-- Git on PATH.
-- Internet access for source and dependency downloads.
+- LeviLauncher with a Bedrock 1.26.60.5 client instance.
+- LeviLamina 26.60.x installed for that instance.
+- Visual Studio 2022 / Build Tools with Desktop development with C++.
+- LLVM 22, XMake 3.0+, and Git for local builds.
 
 ## Build
 
-A GitHub Actions workflow runs on pushes to `main` and manual dispatch using a Windows runner. It configures the `client` x64 release target, builds `FlyPremium.dll`, packages it with `manifest.json`, and uploads the result as an Actions artifact. A build log is also uploaded when the build fails.
+Run `build.bat` from a Developer Command Prompt. The output is staged in `dist/ForceFly/`.
 
-To build locally, run `build.bat` from a Windows Command Prompt with the prerequisites installed.
+GitHub Actions builds the module on a Windows 2022 runner and uploads `ForceFly-bedrock-26.60.5-win-x64`.
 
-## Usage
+## Install and use
 
-1. Install a LeviLamina-enabled Bedrock client through LeviLauncher.
-2. Put the built mod folder in the client `mods` directory (LeviLauncher can manage/import client mods).
-3. Launch the matching Bedrock 26.60 client with LeviLamina.
-4. Enter a world and press `X` to enable flight; press `X` again to restore the original ability values.
+1. Download the Actions artifact and extract it.
+2. Install the folder as a LeviLamina mod in the matching Bedrock 1.26.60.5 LeviLauncher instance.
+3. Launch Minecraft and enter a world.
+4. Press **X** to enable the flight request. Press **X** again to restore the previous ability values.
 
-The mod toggles the player's client-side ability state. A remote server can deny or overwrite player abilities.
+## Offset disclaimer
 
-## API / offset disclaimer
-
-The mod calls `IClientInstance::getLocalPlayer()` and `Player::setAbility()` through LeviLamina's C++ API. It does not contain guessed addresses or hard-coded game offsets.
+No hard-coded offsets, signatures, or raw game-memory writes are used.
