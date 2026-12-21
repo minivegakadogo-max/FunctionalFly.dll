@@ -1,7 +1,8 @@
 {
-  "name": "FlyPremium",
-  "entry": "FlyPremium.dll",
-  "version": "0.2.0",
+  "name": "SurvivalFly",
+  "entry": "SurvivalFly.dll",
+  "version": "1.0.0",
   "type": "native",
-  "platform": "win-x64"
+  "platform": "win-x64",
+  "author": "Kadogo"
 }
