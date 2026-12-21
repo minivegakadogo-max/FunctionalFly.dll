@@ -1,7 +1,8 @@
 {
   "name": "FlyPremium",
   "entry": "FlyPremium.dll",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "native",
-  "platform": "win-x64"
+  "platform": "win-x64",
+  "description": "Toggleable client-side flight attempt with ModMenuBE settings and X hotkey."
 }
