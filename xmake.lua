@@ -3,7 +3,7 @@ set_xmakever("3.0.0")
 
 local local_repo = path.join(os.scriptdir(), "build", "xmake-repo")
 add_repositories("flypremium-26.60 " .. local_repo)
-add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
+add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git main")
 
 option("target_type")
     set_default("client")
