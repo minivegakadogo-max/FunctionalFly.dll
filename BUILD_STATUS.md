@@ -1,6 +1,6 @@
 # Build status — SurvivalFly
 
-- Build target: Windows x64, LeviLamina client API 26.60.
+- Build target: Windows x64, LeviLamina client 26.60.14.
 - Mod entry: `SurvivalFly.dll`.
 - Manifest type: `native` (loaded by LeviLamina).
 - Toggle: `X`.
