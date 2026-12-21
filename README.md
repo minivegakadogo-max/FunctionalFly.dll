@@ -1,49 +1,51 @@
-# Bedrock client builds
+# SurvivalFly — Bedrock 26.60 API build
 
-This repository contains two separate experiments:
+A client-side LeviLamina mod that toggles the local player's flight abilities and reapplies them on each client level tick while enabled.
 
-- **PrimeXray / Fate build:** a standalone `Nickel.Overlay.dll` build pipeline for the Bedrock X-Ray menu. See [XRAY_BUILD.md](XRAY_BUILD.md). The binary is built from the pinned GPL-3.0 Nickel source, not from the FlyPremium source.
-- **FlyPremium:** the original LeviLamina flight module described below. It is not a standalone Fate Injector DLL.
+## Features
 
-The X-Ray build targets Windows x64. Its build job verifies compilation and offline tests; it does not launch Minecraft, so in-game support for a newly released Bedrock build still needs a local test.
-
----
-
-# FlyPremium — Bedrock 26.60 client mod
-
-Native LeviLamina client mod. Press `X` in a loaded world to toggle the player's native `MayFly` and `Flying` abilities. Press `X` again to restore the values captured when the player was first detected. It uses LeviLamina client APIs rather than hard-coded game offsets.
+- Press **X** to enable or disable forced flight.
+- Sets `MayFly` and `Flying` to true while enabled.
+- Reapplies both abilities on the client level tick.
+- Captures the original values and restores them when disabled, when leaving a world, or when the mod is disabled.
+- Uses LeviLamina's public client API; no hard-coded game offsets or direct memory patching.
 
 ## Compatibility
 
-- Target: Minecraft Bedrock 26.60, Windows x64 client.
-- LeviLamina source: `feat/26.60` pinned to `6c5ea1f45a93e4c8b5d887d7419707b4fe8ecd04`.
-- Loader: LeviLamina client through LeviLauncher.
-- This is a LeviLamina mod module, not a standalone Fate Injector DLL.
+- Build target: Windows x64, LeviLamina 26.60 API.
+- The package in this branch is **not certified for Minecraft Bedrock 26.71**.
+- As of this build, the upstream LeviLamina release available to this project is 26.60.14. A new Bedrock hotfix does not automatically imply a compatible LeviLamina client build.
+- A successful compile only verifies the selected toolchain and API. It does not prove that the DLL will load or work inside another Bedrock version.
 
-## Build prerequisites
+## Multiplayer behavior
+
+This changes the local player's client ability state. A remote server remains authoritative and may reject or overwrite the ability and movement state. This mod does not bypass server permissions, anti-cheat, or server-side validation. Use it in a local world or in a server where flight is permitted.
+
+## Prerequisites
+
+For GitHub Actions, no local compiler is needed.
+
+For a local build:
 
 - Windows 10/11 x64.
-- Visual Studio 2022 or Build Tools with Desktop development with C++, MSVC x64 tools and Windows SDK.
-- LLVM 22 with `clang-cl` on PATH.
-- XMake 3.0.0 or newer.
-- Git on PATH.
-- Internet access for source and dependency downloads.
+- Visual Studio 2022 or Build Tools with Desktop development with C++.
+- XMake 3.0+.
+- LLVM 22 with `clang-cl`.
+- Git.
 
 ## Build
 
-A GitHub Actions workflow runs on pushes to `main` and manual dispatch using a Windows runner. It configures the `client` x64 release target, builds `FlyPremium.dll`, packages it with `manifest.json`, and uploads the result as an Actions artifact. A build log is also uploaded when the build fails.
+Run `build.bat` from a Developer Command Prompt or a normal Command Prompt with the required tools on PATH.
 
-To build locally, run `build.bat` from a Windows Command Prompt with the prerequisites installed.
+The output is staged under `dist/SurvivalFly/`. GitHub Actions uploads the same mod folder as an artifact named `SurvivalFly-bedrock-26.60-win-x64`.
 
-## Usage
+## Install
 
-1. Install a LeviLamina-enabled Bedrock client through LeviLauncher.
-2. Put the built mod folder in the client `mods` directory (LeviLauncher can manage/import client mods).
-3. Launch the matching Bedrock 26.60 client with LeviLamina.
-4. Enter a world and press `X` to enable flight; press `X` again to restore the original ability values.
+1. Install a Bedrock version that is supported by the matching LeviLamina client build.
+2. Enable LeviLamina in the LeviLauncher instance.
+3. Import the build artifact ZIP or copy the `SurvivalFly` folder into that instance's `mods` directory.
+4. Launch the matching game build, enter a world and press **X**.
 
-The mod toggles the player's client-side ability state. A remote server can deny or overwrite player abilities.
+## Offset disclaimer
 
-## API / offset disclaimer
-
-The mod calls `IClientInstance::getLocalPlayer()` and `Player::setAbility()` through LeviLamina's C++ API. It does not contain guessed addresses or hard-coded game offsets.
+The mod calls LeviLamina's `Player::setAbility` and ability accessors. It does not contain guessed addresses, signatures, or hard-coded offsets.
