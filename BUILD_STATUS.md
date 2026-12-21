@@ -1,10 +1,12 @@
-# Build status — Bedrock 26.60
+# Build status — SurvivalFly
 
-The source project and Windows GitHub Actions workflow are committed to the repository.
+- Build target: Windows x64, LeviLamina client API 26.60.
+- Mod entry: `SurvivalFly.dll`.
+- Manifest type: `native` (loaded by LeviLamina).
+- Toggle: `X`.
+- Ability behavior: reapplies `MayFly` and `Flying` during client level ticks while enabled.
+- Restore: restores captured local ability values when toggled off, leaving the level, or disabling the mod.
+- Workflow: `.github/workflows/build.yml`.
+- Expected artifact: `SurvivalFly-bedrock-26.60-win-x64`.
 
-- Target: Windows x64 client mod for Bedrock 26.60.
-- LeviLamina source commit: `6c5ea1f45a93e4c8b5d887d7419707b4fe8ecd04`.
-- Build workflow: `.github/workflows/build.yml`.
-- Expected artifact: `FlyPremium-bedrock-26.60-win-x64`.
-
-A DLL is not considered available until a successful Windows workflow has uploaded the artifact. This project produces a LeviLamina mod, not a standalone Fate Injector payload.
+This branch is not a Bedrock 26.71 build. Wait for a matching upstream LeviLamina client release before claiming 26.71 compatibility.
