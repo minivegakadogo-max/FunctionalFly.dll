@@ -1,7 +1,7 @@
 add_rules("mode.debug", "mode.release")
 set_xmakever("3.0.0")
 
-local local_repo = path.join(os.scriptdir(), "build", "xmake-repo")
+local local_repo = path.join(os.scriptdir(), "ci-xmake-repo")
 add_repositories("survival-fly-26.60 " .. local_repo)
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
