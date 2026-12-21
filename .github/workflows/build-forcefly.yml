@@ -1,0 +1,86 @@
+name: Build ForceFly Survival (26.60.5)
+
+on:
+  push:
+    branches:
+      - forcefly-survival-26.60.5
+    paths:
+      - "src/**"
+      - "xmake.lua"
+      - "manifest.json"
+      - "build.bat"
+      - "build/xmake-repo/**"
+      - ".github/workflows/build-forcefly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forcefly-survival-build
+  cancel-in-progress: true
+
+jobs:
+  build-client:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup XMake
+        uses: xmake-io/github-action-setup-xmake@v1
+
+      - name: Cache XMake packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/.xmake
+          key: forcefly-xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'build/xmake-repo/**') }}
+          restore-keys: |
+            forcefly-xmake-${{ runner.os }}-
+
+      - name: Setup LLVM 22
+        uses: ZhongRuoyu/setup-llvm@v0
+        with:
+          llvm-version: 22
+
+      - name: Update XMake repositories
+        run: xmake repo -u
+
+      - name: Configure client x64
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          xmake f -c -y -p windows -a x64 -m release --target_type=client 2>&1 | Tee-Object -FilePath build/configure.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          xmake -v -y 2>&1 | Tee-Object -FilePath build/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage mod
+        if: success()
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Path bin -Filter ForceFly.dll -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $dll) { throw 'ForceFly.dll was not produced.' }
+          New-Item -ItemType Directory -Force dist/ForceFly | Out-Null
+          Copy-Item $dll.FullName dist/ForceFly/ForceFly.dll -Force
+          Copy-Item manifest.json dist/ForceFly/manifest.json -Force
+
+      - name: Upload mod and build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ForceFly-bedrock-26.60.5-win-x64
+          path: |
+            dist/ForceFly/**
+            build/build.log
+            build/configure.log
+          if-no-files-found: warn
+          retention-days: 30
