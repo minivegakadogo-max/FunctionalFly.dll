@@ -11,6 +11,7 @@
 #include "mc/client/game/IClientInstance.h"
 #include "mc/client/player/LocalPlayer.h"
 #include "mc/world/actor/player/AbilitiesIndex.h"
+#include "mc/world/actor/player/LayeredAbilities.h"
 #include "modmenu/ModMenuApi.h"
 
 namespace {
