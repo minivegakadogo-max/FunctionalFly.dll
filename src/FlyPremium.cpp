@@ -52,7 +52,7 @@ bool registerModMenuScreen() {
         "FlyPremium",
         "force-flight",
         "Force Flight",
-        "Reapplies the local MayFly and Flying flags on every client level tick.",
+        "Enables local flight only while the server grants MayFly; applies once to avoid fighting server corrections.",
         &menuGetFlight,
         &menuSetFlight,
         nullptr
@@ -162,7 +162,6 @@ private:
     ::LocalPlayer* mTrackedPlayer = nullptr;
     bool mCapturedOriginal = false;
     bool mApplied = false;
-    bool mOriginalMayFly = false;
     bool mOriginalFlying = false;
 
     void updateFlight(::IClientInstance& client) {
@@ -178,28 +177,53 @@ private:
         }
 
         if (gForceFlight.load(std::memory_order_relaxed)) {
+            const bool serverAllowsFlight =
+                player->getAbilities().getBool(AbilitiesIndex::MayFly);
+
             if (!mCapturedOriginal) {
-                mOriginalMayFly = player->getAbilities().getBool(AbilitiesIndex::MayFly);
                 mOriginalFlying = player->getAbilities().getBool(AbilitiesIndex::Flying);
+
+                if (!serverAllowsFlight) {
+                    // Do not invent permission locally: the server would correct movement
+                    // and repeatedly forcing MayFly can make rubberbanding worse.
+                    gForceFlight.store(false, std::memory_order_relaxed);
+                    player->sendMessage(
+                        "[Fly Premium] Flight not enabled: this world/server has not granted MayFly."
+                    );
+                    return;
+                }
+
                 mCapturedOriginal = true;
             }
 
-            // Reapply every client tick. This is a local ability-state attempt,
-            // not a server-authoritative bypass.
-            player->setAbility(AbilitiesIndex::MayFly, true);
-            player->setAbility(AbilitiesIndex::Flying, true);
-
-            if (!mApplied) {
-                player->sendMessage("[Fly Premium] Force Flight: ON");
+            if (!serverAllowsFlight) {
+                // The server revoked flight while the toggle was active. Stop cleanly
+                // instead of fighting authoritative ability updates every tick.
+                gForceFlight.store(false, std::memory_order_relaxed);
+                if (mApplied) {
+                    player->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
+                }
+                player->sendMessage(
+                    "[Fly Premium] Server revoked flight permission; toggle disabled to avoid rubberbanding."
+                );
+                mApplied = false;
+                mCapturedOriginal = false;
+                return;
             }
-            mApplied = true;
+
+            // Apply once only. The server remains authoritative and we do not resend
+            // or overwrite ability state on every tick.
+            if (!mApplied) {
+                player->setAbility(AbilitiesIndex::Flying, true);
+                player->sendMessage("[Fly Premium] Flight: ON (server permission detected)");
+                mApplied = true;
+            }
             return;
         }
 
         if (mApplied && mCapturedOriginal) {
             player->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
-            player->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
-            player->sendMessage("[Fly Premium] Force Flight: OFF");
+            player->sendMessage("[Fly Premium] Flight: OFF");
             mApplied = false;
             mCapturedOriginal = false;
         }
@@ -210,7 +234,6 @@ private:
             auto* currentPlayer = mClient->getLocalPlayer();
             if (currentPlayer == mTrackedPlayer) {
                 currentPlayer->setAbility(AbilitiesIndex::Flying, mOriginalFlying);
-                currentPlayer->setAbility(AbilitiesIndex::MayFly, mOriginalMayFly);
             }
         }
         resetTracking();
@@ -220,7 +243,6 @@ private:
         mTrackedPlayer = nullptr;
         mCapturedOriginal = false;
         mApplied = false;
-        mOriginalMayFly = false;
         mOriginalFlying = false;
     }
 };
