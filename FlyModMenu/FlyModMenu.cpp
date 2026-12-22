@@ -4,6 +4,7 @@
 #include <windowsx.h>
 #include <string>
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace {
