@@ -7,6 +7,8 @@
 #include <vector>
 #include <algorithm>
 #include <cstdint>
+#include <cwctype>
+#include <utility>
 
 namespace {
 constexpr wchar_t kHotkeyClass[] = L"VoidFateBrowserHotkey";
@@ -575,7 +577,7 @@ LRESULT CALLBACK HotkeyProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         if (g_overlayWindow) {
             if (IsWindowVisible(g_overlayWindow)) ShowWindow(g_overlayWindow, SW_HIDE);
-            else { PositionOverlay(); ShowWindow(g_overlayWindow, SW_SHOW); SetForegroundWindow(g_overlayWindow); }
+            else { PositionOverlay(); ShowWindow(g_overlayWindow, SW_SHOW); SetForegroundWindow(g_overlayWindow); SetFocus(g_overlayWindow); }
         }
         return 0;
     }
