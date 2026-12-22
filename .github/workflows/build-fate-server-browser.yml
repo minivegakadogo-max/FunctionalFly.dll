@@ -1,0 +1,52 @@
+name: Build Void Server Browser - Fate DLL 26.71
+
+on:
+  push:
+    branches: [fate-static-browser-26.71]
+    paths:
+      - "FateServerBrowser/**"
+      - ".github/workflows/build-fate-server-browser.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fate-server-browser-26-71
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Initialize MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Compile independent DLL
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          cl /nologo /std:c++17 /EHsc /O2 /MD /DUNICODE /D_UNICODE /LD FateServerBrowser/FateServerBrowser.cpp /link user32.lib gdi32.lib shell32.lib /OUT:dist/VoidServerBrowser.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "dist/VoidServerBrowser.dll")) { throw "DLL was not created." }
+          $headers = dumpbin /headers dist/VoidServerBrowser.dll
+          if (-not ($headers | Select-String -Pattern "8664 machine \(x64\)")) { throw "Output is not an x64 PE DLL." }
+      - name: Package independent Fate DLL
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/VoidServerBrowser | Out-Null
+          Copy-Item dist/VoidServerBrowser.dll dist/VoidServerBrowser/VoidServerBrowser.dll
+          Copy-Item FateServerBrowser/README.txt dist/VoidServerBrowser/README.txt
+          Compress-Archive -Path dist/VoidServerBrowser/* -DestinationPath dist/VoidServerBrowser-FateInjector-26.71.zip -Force
+      - name: Upload compiled DLL and package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoidServerBrowser-FateInjector-Bedrock-26.71-x64
+          path: |
+            dist/VoidServerBrowser.dll
+            dist/VoidServerBrowser-FateInjector-26.71.zip
+          if-no-files-found: error
+          retention-days: 30
