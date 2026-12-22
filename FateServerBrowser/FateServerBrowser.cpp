@@ -49,7 +49,13 @@ bool g_realmsPage = false;
 int g_selected = 0;
 int g_scroll = 0;
 long long g_bestArea = 0;
+enum class RealmFocus { None, InviteCode, RealmId };
+RealmFocus g_realmFocus = RealmFocus::None;
+std::wstring g_realmInviteCode;
+std::wstring g_realmId;
+std::wstring g_realmStatus = L"Selecciona un campo y pega tu codigo o ID.";
 RECT g_panel{}, g_list{}, g_join{}, g_serversTab{}, g_realmsTab{}, g_official{};
+RECT g_realmInviteInput{}, g_realmInviteButton{}, g_realmIdInput{}, g_realmIdButton{};
 
 RECT MakeRect(int x, int y, int w, int h) { return RECT{x, y, x + w, y + h}; }
 bool Hit(const RECT& r, POINT p) {
@@ -83,7 +89,162 @@ void DrawLabel(HDC dc, const std::wstring& s, RECT r, COLORREF color,
 }
 
 void OpenUri(const std::wstring& uri) {
-    ShellExecuteW(g_overlayWindow, L"open", uri.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    const HINSTANCE result = ShellExecuteW(g_overlayWindow, L"open", uri.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    if (reinterpret_cast<INT_PTR>(result) <= 32) {
+        g_realmStatus = L"No se pudo abrir Minecraft. Comprueba la asociacion minecraft://.";
+    }
+}
+
+std::wstring TrimRealmText(std::wstring value) {
+    while (!value.empty() && iswspace(value.front())) value.erase(value.begin());
+    while (!value.empty() && iswspace(value.back())) value.pop_back();
+    return value;
+}
+
+std::wstring RealmToken(std::wstring value) {
+    value = TrimRealmText(std::move(value));
+    const auto marker = value.find(L"realms.gg/");
+    if (marker != std::wstring::npos) value = value.substr(marker + 10);
+    else if (value.rfind(L"https://", 0) == 0 || value.rfind(L"http://", 0) == 0) {
+        const auto start = value.find(L"://") + 3;
+        const auto slash = value.find(L'/', start);
+        if (slash != std::wstring::npos) value = value.substr(slash + 1);
+    }
+    const auto suffix = value.find_first_of(L"?#/");
+    if (suffix != std::wstring::npos) value.resize(suffix);
+    return TrimRealmText(std::move(value));
+}
+
+bool ValidRealmToken(const std::wstring& value) {
+    if (value.empty() || value.size() > 128) return false;
+    for (wchar_t ch : value) {
+        if (!((ch >= L'a' && ch <= L'z') || (ch >= L'A' && ch <= L'Z') ||
+              (ch >= L'0' && ch <= L'9') || ch == L'-' || ch == L'_')) return false;
+    }
+    return true;
+}
+
+void AcceptRealmInvite() {
+    const std::wstring code = RealmToken(g_realmInviteCode);
+    if (!ValidRealmToken(code)) {
+        g_realmStatus = L"Codigo no valido. Pega el codigo o el enlace realms.gg/...";
+        InvalidateRect(g_overlayWindow, nullptr, FALSE);
+        return;
+    }
+    g_realmStatus = L"Invitacion enviada a Minecraft. La cuenta debe tener sesion Xbox valida.";
+    OpenUri(L"minecraft://acceptRealmInvite?inviteID=" + code);
+    InvalidateRect(g_overlayWindow, nullptr, FALSE);
+}
+
+void ConnectRealmById() {
+    const std::wstring id = TrimRealmText(g_realmId);
+    if (!ValidRealmToken(id)) {
+        g_realmStatus = L"ID no valido. Usa letras, numeros, guion o guion bajo.";
+        InvalidateRect(g_overlayWindow, nullptr, FALSE);
+        return;
+    }
+    g_realmStatus = L"Solicitud enviada a Minecraft. El Realm debe permitir tu acceso.";
+    OpenUri(L"minecraft://connectToRealm?realmId=" + id);
+    InvalidateRect(g_overlayWindow, nullptr, FALSE);
+}
+
+void PasteRealmText() {
+    if (g_realmFocus == RealmFocus::None || !OpenClipboard(g_overlayWindow)) return;
+    HANDLE data = GetClipboardData(CF_UNICODETEXT);
+    if (data) {
+        const wchar_t* text = static_cast<const wchar_t*>(GlobalLock(data));
+        if (text) {
+            std::wstring pasted(text);
+            GlobalUnlock(data);
+            if (pasted.size() > 128) pasted.resize(128);
+            if (g_realmFocus == RealmFocus::InviteCode) g_realmInviteCode = std::move(pasted);
+            else g_realmId = std::move(pasted);
+            g_realmStatus = L"Texto pegado. Pulsa el boton para continuar.";
+        }
+    }
+    CloseClipboard();
+    InvalidateRect(g_overlayWindow, nullptr, FALSE);
+}
+
+void FillEllipse(HDC dc, const RECT& rect, COLORREF color) {
+    HBRUSH brush = CreateSolidBrush(color);
+    HPEN pen = CreatePen(PS_SOLID, 1, color);
+    HGDIOBJ oldBrush = SelectObject(dc, brush);
+    HGDIOBJ oldPen = SelectObject(dc, pen);
+    Ellipse(dc, rect.left, rect.top, rect.right, rect.bottom);
+    SelectObject(dc, oldBrush);
+    SelectObject(dc, oldPen);
+    DeleteObject(brush);
+    DeleteObject(pen);
+}
+
+void DrawRealmIsland(HDC dc, const RECT& hero) {
+    Fill(dc, hero, RGB(30, 34, 66));
+
+    const int w = hero.right - hero.left;
+    const int h = hero.bottom - hero.top;
+    const POINT stars[] = {
+        {hero.left + w/12, hero.top + h/5}, {hero.left + w/5, hero.top + h/3},
+        {hero.left + w/3, hero.top + h/6}, {hero.left + w/2, hero.top + h/3},
+        {hero.left + w*3/4, hero.top + h/5}, {hero.left + w*9/10, hero.top + h/3},
+        {hero.left + w*2/3, hero.top + h/2}, {hero.left + w/8, hero.top + h*2/3}
+    };
+    for (int i=0; i<static_cast<int>(sizeof(stars)/sizeof(stars[0])); ++i) {
+        RECT dot = MakeRect(stars[i].x, stars[i].y, (i%3)==0 ? 5 : 3, (i%3)==0 ? 5 : 3);
+        FillEllipse(dc, dot, (i%2)==0 ? RGB(224,226,255) : RGB(132,157,225));
+    }
+
+    RECT moon = MakeRect(hero.left + w*3/4, hero.top + 26, 82, 82);
+    FillEllipse(dc, moon, RGB(245,224,174));
+    RECT moonCut = MakeRect(moon.left + 23, moon.top - 8, 78, 78);
+    FillEllipse(dc, moonCut, RGB(30,34,66));
+
+    const int cx = hero.left + w*57/100;
+    const int baseY = hero.top + h*70/100;
+    POINT islandTop[] = {
+        {cx-112,baseY-27},{cx-72,baseY-53},{cx-18,baseY-63},
+        {cx+46,baseY-52},{cx+105,baseY-25},{cx+78,baseY+2},
+        {cx-73,baseY+2}
+    };
+    HBRUSH grass = CreateSolidBrush(RGB(83,157,112));
+    HPEN grassPen = CreatePen(PS_SOLID, 1, RGB(83,157,112));
+    HGDIOBJ oldB = SelectObject(dc, grass);
+    HGDIOBJ oldP = SelectObject(dc, grassPen);
+    Polygon(dc, islandTop, static_cast<int>(sizeof(islandTop)/sizeof(islandTop[0])));
+    SelectObject(dc, oldB); SelectObject(dc, oldP);
+    DeleteObject(grass); DeleteObject(grassPen);
+
+    POINT rock[] = {
+        {cx-73,baseY-2},{cx+78,baseY-2},{cx+52,baseY+37},
+        {cx+22,baseY+63},{cx-12,baseY+82},{cx-37,baseY+52}
+    };
+    HBRUSH stone = CreateSolidBrush(RGB(75,82,117));
+    HPEN stonePen = CreatePen(PS_SOLID, 1, RGB(75,82,117));
+    oldB = SelectObject(dc, stone); oldP = SelectObject(dc, stonePen);
+    Polygon(dc, rock, static_cast<int>(sizeof(rock)/sizeof(rock[0])));
+    SelectObject(dc, oldB); SelectObject(dc, oldP);
+    DeleteObject(stone); DeleteObject(stonePen);
+
+    RECT trunk = MakeRect(cx-10, baseY-103, 13, 45);
+    Fill(dc, trunk, RGB(111,77,59));
+    RECT canopy1 = MakeRect(cx-37, baseY-137, 55, 53);
+    RECT canopy2 = MakeRect(cx-61, baseY-119, 43, 42);
+    RECT canopy3 = MakeRect(cx-4, baseY-120, 45, 43);
+    FillEllipse(dc, canopy1, RGB(75,142,99));
+    FillEllipse(dc, canopy2, RGB(82,153,107));
+    FillEllipse(dc, canopy3, RGB(65,128,91));
+
+    POINT crystal1[] = {{cx+88,baseY-45},{cx+105,baseY-78},{cx+120,baseY-45},{cx+105,baseY-17}};
+    POINT crystal2[] = {{cx-109,baseY-35},{cx-94,baseY-61},{cx-80,baseY-35},{cx-94,baseY-12}};
+    HBRUSH crystal = CreateSolidBrush(RGB(113,190,224));
+    HPEN crystalPen = CreatePen(PS_SOLID, 1, RGB(168,222,244));
+    oldB = SelectObject(dc, crystal); oldP = SelectObject(dc, crystalPen);
+    Polygon(dc, crystal1, 4); Polygon(dc, crystal2, 4);
+    SelectObject(dc, oldB); SelectObject(dc, oldP);
+    DeleteObject(crystal); DeleteObject(crystalPen);
+
+    RECT glow = MakeRect(hero.left + 24, hero.bottom - 34, hero.right - 24, 2);
+    Fill(dc, glow, RGB(94,117,185));
 }
 
 void Layout(int w, int h) {
@@ -150,6 +311,23 @@ void PaintServerPage(HDC dc) {
         RGB(255,255,255), 16, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 }
 
+void PaintRealmInput(HDC dc, const RECT& rect, const std::wstring& value,
+                     const wchar_t* placeholder, bool focused) {
+    Fill(dc, rect, RGB(34,41,61));
+    HBRUSH border = CreateSolidBrush(focused ? RGB(103,173,255) : RGB(82,94,126));
+    FrameRect(dc, &rect, border);
+    DeleteObject(border);
+    std::wstring shown = value.empty() ? placeholder : value;
+    if (focused && !value.empty()) shown += L"|";
+    RECT text = MakeRect(rect.left + 12, rect.top + 2, rect.right - rect.left - 24, rect.bottom - rect.top - 4);
+    DrawLabel(dc, shown, text, value.empty() ? RGB(129,145,174) : RGB(243,246,255), 14, false);
+}
+
+void PaintRealmButton(HDC dc, const RECT& rect, const wchar_t* label, COLORREF color) {
+    Fill(dc, rect, color);
+    DrawLabel(dc, label, rect, RGB(255,255,255), 13, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+}
+
 void PaintRealmsPage(HDC dc) {
     Fill(dc, g_serversTab, RGB(51,59,73));
     Fill(dc, g_realmsTab, RGB(54,118,206));
@@ -158,15 +336,58 @@ void PaintRealmsPage(HDC dc) {
     DrawLabel(dc, L"REALMS", g_realmsTab, RGB(255,255,255), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     DrawLabel(dc, L"ABRIR PESTANA OFICIAL", g_official, RGB(222,228,238), 13, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-    RECT title = MakeRect(g_panel.left + 36, g_panel.top + 160, g_panel.right - g_panel.left - 72, 45);
-    RECT body = MakeRect(title.left, title.bottom + 22, title.right, 130);
-    g_join = MakeRect(title.left, body.bottom + 24, 340, 48);
-    DrawLabel(dc, L"REALMS  /  LISTA LOCAL", title, RGB(255,255,255), 25, true);
-    DrawLabel(dc,
-        L"Esta pantalla se muestra aunque el catalogo no cargue. La lista de membresias de cada cuenta y los permisos de acceso necesitan una sesion Xbox Live valida. Usa el boton para abrir la seccion oficial de Realms.",
-        body, RGB(194,204,219), 16, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
-    Fill(dc, g_join, RGB(54,118,206));
-    DrawLabel(dc, L"ABRIR REALMS EN MINECRAFT", g_join, RGB(255,255,255), 14, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    const int left = g_panel.left + 28;
+    const int contentWidth = g_panel.right - g_panel.left - 56;
+    RECT hero = MakeRect(left, g_panel.top + 122, contentWidth, 190);
+    DrawRealmIsland(dc, hero);
+
+    RECT eyebrow = MakeRect(hero.left + 24, hero.top + 22, 380, 20);
+    RECT heroTitle = MakeRect(hero.left + 24, hero.top + 48, 510, 43);
+    RECT heroDesc = MakeRect(hero.left + 26, hero.top + 94, 470, 52);
+    DrawLabel(dc, L"TU ESPACIO MULTIJUGADOR", eyebrow, RGB(155,190,255), 11, true);
+    DrawLabel(dc, L"REALMS", heroTitle, RGB(255,255,255), 31, true);
+    DrawLabel(dc, L"Un mundo privado. Tus amigos. Tu proxima aventura.",
+              heroDesc, RGB(204,214,238), 15, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
+
+    const int gap = 18;
+    const int cardWidth = (contentWidth - gap) / 2;
+    const int cardTop = hero.bottom + 18;
+    const int cardHeight = g_panel.bottom - cardTop - 78;
+    RECT inviteCard = MakeRect(left, cardTop, cardWidth, cardHeight);
+    RECT idCard = MakeRect(left + cardWidth + gap, cardTop, cardWidth, cardHeight);
+    Fill(dc, inviteCard, RGB(35,42,60));
+    Fill(dc, idCard, RGB(35,42,60));
+
+    RECT inviteTag = MakeRect(inviteCard.left + 18, inviteCard.top + 15, cardWidth - 36, 20);
+    RECT inviteTitle = MakeRect(inviteCard.left + 18, inviteCard.top + 40, cardWidth - 36, 30);
+    RECT inviteHelp = MakeRect(inviteCard.left + 18, inviteCard.top + 73, cardWidth - 36, 36);
+    DrawLabel(dc, L"01  /  INVITACION", inviteTag, RGB(142,178,244), 11, true);
+    DrawLabel(dc, L"Unete con un codigo", inviteTitle, RGB(250,251,255), 19, true);
+    DrawLabel(dc, L"Pega el codigo o el enlace realms.gg que te han enviado.",
+              inviteHelp, RGB(174,188,213), 12, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
+
+    g_realmInviteInput = MakeRect(inviteCard.left + 18, inviteCard.top + 119, cardWidth - 36, 42);
+    g_realmInviteButton = MakeRect(inviteCard.left + 18, inviteCard.top + 173, cardWidth - 36, 42);
+    PaintRealmInput(dc, g_realmInviteInput, g_realmInviteCode,
+                    L"Codigo o enlace de invitacion", g_realmFocus == RealmFocus::InviteCode);
+    PaintRealmButton(dc, g_realmInviteButton, L"ACEPTAR INVITACION", RGB(67,117,202));
+
+    RECT idTag = MakeRect(idCard.left + 18, idCard.top + 15, cardWidth - 36, 20);
+    RECT idTitle = MakeRect(idCard.left + 18, idCard.top + 40, cardWidth - 36, 30);
+    RECT idHelp = MakeRect(idCard.left + 18, idCard.top + 73, cardWidth - 36, 36);
+    DrawLabel(dc, L"02  /  CONEXION DIRECTA", idTag, RGB(142,178,244), 11, true);
+    DrawLabel(dc, L"Entra con el ID", idTitle, RGB(250,251,255), 19, true);
+    DrawLabel(dc, L"Si tienes el identificador del Realm, puedes solicitar la conexion.",
+              idHelp, RGB(174,188,213), 12, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
+
+    g_realmIdInput = MakeRect(idCard.left + 18, idCard.top + 119, cardWidth - 36, 42);
+    g_realmIdButton = MakeRect(idCard.left + 18, idCard.top + 173, cardWidth - 36, 42);
+    PaintRealmInput(dc, g_realmIdInput, g_realmId,
+                    L"ID del Realm", g_realmFocus == RealmFocus::RealmId);
+    PaintRealmButton(dc, g_realmIdButton, L"CONECTAR AL REALM", RGB(56,143,112));
+
+    RECT status = MakeRect(left + 6, cardTop + cardHeight + 12, contentWidth - 12, 30);
+    DrawLabel(dc, g_realmStatus, status, RGB(183,198,222), 11, false);
 }
 
 void Paint(HWND hwnd) {
@@ -220,12 +441,26 @@ void Click(POINT p) {
         OpenUri(g_realmsPage ? L"minecraft://openRealmsTab" : L"minecraft://openServersTab");
         return;
     }
-    if (Hit(g_join, p)) {
-        if (g_realmsPage) OpenUri(L"minecraft://openRealmsTab");
-        else JoinSelected();
+    if (g_realmsPage) {
+        if (Hit(g_realmInviteInput, p)) {
+            g_realmFocus = RealmFocus::InviteCode;
+            g_realmStatus = L"Escribe o pega el codigo de invitacion.";
+            InvalidateRect(g_overlayWindow, nullptr, FALSE);
+            return;
+        }
+        if (Hit(g_realmInviteButton, p)) { AcceptRealmInvite(); return; }
+        if (Hit(g_realmIdInput, p)) {
+            g_realmFocus = RealmFocus::RealmId;
+            g_realmStatus = L"Escribe o pega el ID del Realm.";
+            InvalidateRect(g_overlayWindow, nullptr, FALSE);
+            return;
+        }
+        if (Hit(g_realmIdButton, p)) { ConnectRealmById(); return; }
+        g_realmFocus = RealmFocus::None;
+        InvalidateRect(g_overlayWindow, nullptr, FALSE);
         return;
     }
-    if (g_realmsPage) return;
+    if (Hit(g_join, p)) { JoinSelected(); return; }
 
     for (int row = 0; row < kVisibleRows; ++row) {
         const int index = g_scroll + row;
@@ -293,6 +528,28 @@ LRESULT CALLBACK OverlayProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_KEYDOWN:
         if (wp == VK_ESCAPE) { ShowWindow(hwnd, SW_HIDE); return 0; }
+        if (g_realmsPage && g_realmFocus != RealmFocus::None) {
+            if (wp == VK_BACK) {
+                std::wstring& target = g_realmFocus == RealmFocus::InviteCode ? g_realmInviteCode : g_realmId;
+                if (!target.empty()) target.pop_back();
+                InvalidateRect(hwnd, nullptr, FALSE);
+                return 0;
+            }
+            if (wp == 'V' && (GetKeyState(VK_CONTROL) & 0x8000)) {
+                PasteRealmText();
+                return 0;
+            }
+        }
+        break;
+    case WM_CHAR:
+        if (g_realmsPage && g_realmFocus != RealmFocus::None) {
+            if (wp >= 32 && wp < 127) {
+                std::wstring& target = g_realmFocus == RealmFocus::InviteCode ? g_realmInviteCode : g_realmId;
+                if (target.size() < 128) target.push_back(static_cast<wchar_t>(wp));
+                InvalidateRect(hwnd, nullptr, FALSE);
+                return 0;
+            }
+        }
         break;
     case WM_CLOSE: ShowWindow(hwnd, SW_HIDE); return 0;
     }
