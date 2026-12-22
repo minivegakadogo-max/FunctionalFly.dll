@@ -5,6 +5,7 @@
 #include <string>
 #include <cwctype>
 #include <cstdlib>
+#include <utility>
 
 namespace {
 constexpr wchar_t kPanelClass[] = L"VoidServersFallbackPanel";
