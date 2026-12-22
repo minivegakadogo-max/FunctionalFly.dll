@@ -1,0 +1,52 @@
+name: Build Void Fly Mod Menu - Fate DLL
+
+on:
+  push:
+    branches: [void-fly-modmenu-26.71]
+    paths:
+      - "FlyModMenu/**"
+      - ".github/workflows/build-fly-mod-menu.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: void-fly-modmenu-26-71
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Initialize MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Compile independent DLL
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          cl /nologo /std:c++17 /EHsc /O2 /MD /DUNICODE /D_UNICODE /LD FlyModMenu/FlyModMenu.cpp /link user32.lib gdi32.lib /OUT:dist/VoidFlyMenu.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "dist/VoidFlyMenu.dll")) { throw "DLL was not created." }
+          $headers = dumpbin /headers dist/VoidFlyMenu.dll
+          if (-not ($headers | Select-String -Pattern "8664 machine \(x64\)")) { throw "Output is not an x64 PE DLL." }
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/VoidFlyMenu | Out-Null
+          Copy-Item dist/VoidFlyMenu.dll dist/VoidFlyMenu/VoidFlyMenu.dll
+          Copy-Item FlyModMenu/README.txt dist/VoidFlyMenu/README.txt
+          Compress-Archive -Path dist/VoidFlyMenu/* -DestinationPath dist/VoidFlyMenu-FateInjector-26.71.zip -Force
+      - name: Upload compiled DLL and package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoidFlyMenu-FateInjector-Bedrock-26.71-x64
+          path: |
+            dist/VoidFlyMenu.dll
+            dist/VoidFlyMenu-FateInjector-26.71.zip
+          if-no-files-found: error
+          retention-days: 30
