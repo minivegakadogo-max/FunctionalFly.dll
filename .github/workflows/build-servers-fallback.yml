@@ -1,0 +1,57 @@
+name: Build Void Servers Fallback (Bedrock 26.71)
+
+on:
+  push:
+    branches: [servers-fallback-26.71]
+    paths:
+      - "ServersFallback/**"
+      - ".github/workflows/build-servers-fallback.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: void-servers-fallback-26-71
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile native DLL
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/VoidServersFallback | Out-Null
+          cl /nologo /std:c++17 /EHsc /O2 /MD /DUNICODE /D_UNICODE /LD ServersFallback/ServersFallback.cpp /link user32.lib shell32.lib /OUT:dist/VoidServersFallback/VoidServersFallback.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "dist/VoidServersFallback/VoidServersFallback.dll")) { throw "DLL was not created." }
+          $headers = dumpbin /headers dist/VoidServersFallback/VoidServersFallback.dll
+          if (-not ($headers | Select-String -Pattern "8664 machine \(x64\)")) { throw "Output is not an x64 PE DLL." }
+
+      - name: Package LeviLauncher mod
+        shell: pwsh
+        run: |
+          Copy-Item ServersFallback/manifest.json dist/VoidServersFallback/manifest.json
+          Copy-Item ServersFallback/README.md dist/VoidServersFallback/README.txt
+          Compress-Archive -Path dist/VoidServersFallback/* -DestinationPath dist/VoidServersFallback-26.71.mcmod -Force
+          Get-Item dist/VoidServersFallback/VoidServersFallback.dll, dist/VoidServersFallback-26.71.mcmod | Format-Table Name,Length
+
+      - name: Upload compiled DLL and mod package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoidServersFallback-Bedrock-26.71-win-x64
+          path: |
+            dist/VoidServersFallback/VoidServersFallback.dll
+            dist/VoidServersFallback/manifest.json
+            dist/VoidServersFallback-26.71.mcmod
+          if-no-files-found: error
+          retention-days: 30
