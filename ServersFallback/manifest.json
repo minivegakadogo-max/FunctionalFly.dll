@@ -1,0 +1,8 @@
+{
+  "name": "Void Servers Fallback",
+  "entry": "VoidServersFallback.dll",
+  "version": "1.0.0",
+  "type": "preload-native",
+  "platform": "win-x64",
+  "author": "Void"
+}
