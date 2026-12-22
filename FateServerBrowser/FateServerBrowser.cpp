@@ -69,7 +69,7 @@ void Fill(HDC dc, const RECT& r, COLORREF color) {
     DeleteObject(p);
 }
 
-void DrawText(HDC dc, const std::wstring& s, RECT r, COLORREF color,
+void DrawLabel(HDC dc, const std::wstring& s, RECT r, COLORREF color,
               int size = 15, bool bold = false, UINT flags = DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS) {
     HFONT f = CreateFontW(-size, 0, 0, 0, bold ? FW_BOLD : FW_NORMAL,
         FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
@@ -104,12 +104,12 @@ void PaintServerPage(HDC dc) {
     Fill(dc, g_serversTab, RGB(54, 118, 206));
     Fill(dc, g_realmsTab, RGB(51, 59, 73));
     Fill(dc, g_official, RGB(51, 59, 73));
-    DrawText(dc, L"SERVIDORES", g_serversTab, RGB(255,255,255), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    DrawText(dc, L"REALMS", g_realmsTab, RGB(222,228,238), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    DrawText(dc, L"ABRIR PESTANA OFICIAL", g_official, RGB(222,228,238), 13, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"SERVIDORES", g_serversTab, RGB(255,255,255), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"REALMS", g_realmsTab, RGB(222,228,238), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"ABRIR PESTANA OFICIAL", g_official, RGB(222,228,238), 13, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
     RECT hdr = MakeRect(g_list.left, g_panel.top + 111, g_list.right - g_list.left, 22);
-    DrawText(dc, L"CATALOGO LOCAL  /  SERVIDORES Y EXPERIENCIAS", hdr, RGB(163,180,205), 12, true);
+    DrawLabel(dc, L"CATALOGO LOCAL  /  SERVIDORES Y EXPERIENCIAS", hdr, RGB(163,180,205), 12, true);
     for (int row = 0; row < kVisibleRows; ++row) {
         const int index = g_scroll + row;
         if (index >= static_cast<int>(kServers.size())) break;
@@ -120,8 +120,8 @@ void PaintServerPage(HDC dc) {
         RECT name = MakeRect(card.left + 12, card.top + 3, card.right - card.left - 24, 21);
         RECT status = MakeRect(card.left + 12, card.top + 24, card.right - card.left - 24, 18);
         const bool host = *kServers[static_cast<size_t>(index)].host != L'\0';
-        DrawText(dc, S(kServers[static_cast<size_t>(index)].name), name, RGB(247,249,253), 15, true);
-        DrawText(dc, host ? L"FICHA LOCAL  -  DIRECCION DISPONIBLE" : L"FICHA LOCAL  -  SIN IP PUBLICA",
+        DrawLabel(dc, S(kServers[static_cast<size_t>(index)].name), name, RGB(247,249,253), 15, true);
+        DrawLabel(dc, host ? L"FICHA LOCAL  -  DIRECCION DISPONIBLE" : L"FICHA LOCAL  -  SIN IP PUBLICA",
                  status, host ? RGB(146,219,169) : RGB(231,189,118), 10);
     }
 
@@ -134,19 +134,19 @@ void PaintServerPage(HDC dc) {
     RECT host = MakeRect(rightX, hostLabel.bottom + 2, rightW, 38);
     RECT port = MakeRect(rightX, host.bottom + 2, rightW, 24);
     RECT info = MakeRect(rightX, port.bottom + 22, rightW, 70);
-    DrawText(dc, S(item.name), title, RGB(255,255,255), 24, true);
-    DrawText(dc, S(item.description), desc, RGB(194,204,219), 15, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
-    DrawText(dc, L"DIRECCION", hostLabel, RGB(139,158,185), 11, true);
+    DrawLabel(dc, S(item.name), title, RGB(255,255,255), 24, true);
+    DrawLabel(dc, S(item.description), desc, RGB(194,204,219), 15, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
+    DrawLabel(dc, L"DIRECCION", hostLabel, RGB(139,158,185), 11, true);
     const bool hasHost = *item.host != L'\0';
-    DrawText(dc, hasHost ? S(item.host) : L"No publicada", host,
+    DrawLabel(dc, hasHost ? S(item.host) : L"No publicada", host,
         hasHost ? RGB(255,255,255) : RGB(231,189,118), 14, true);
-    DrawText(dc, hasHost ? L"Puerto Bedrock: 19132" : L"Conexion directa no disponible",
+    DrawLabel(dc, hasHost ? L"Puerto Bedrock: 19132" : L"Conexion directa no disponible",
         port, RGB(160,174,197), 11);
-    DrawText(dc, L"FICHA LOCAL: se muestra sin consultar Microsoft. El estado real del servidor no se verifica aqui.",
+    DrawLabel(dc, L"FICHA LOCAL: se muestra sin consultar Microsoft. El estado real del servidor no se verifica aqui.",
         info, RGB(163,180,205), 11, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
 
     Fill(dc, g_join, hasHost ? RGB(45,154,91) : RGB(70,76,88));
-    DrawText(dc, hasHost ? L"ENTRAR" : L"SIN IP PUBLICA", g_join,
+    DrawLabel(dc, hasHost ? L"ENTRAR" : L"SIN IP PUBLICA", g_join,
         RGB(255,255,255), 16, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 }
 
@@ -154,19 +154,19 @@ void PaintRealmsPage(HDC dc) {
     Fill(dc, g_serversTab, RGB(51,59,73));
     Fill(dc, g_realmsTab, RGB(54,118,206));
     Fill(dc, g_official, RGB(51,59,73));
-    DrawText(dc, L"SERVIDORES", g_serversTab, RGB(222,228,238), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    DrawText(dc, L"REALMS", g_realmsTab, RGB(255,255,255), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    DrawText(dc, L"ABRIR PESTANA OFICIAL", g_official, RGB(222,228,238), 13, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"SERVIDORES", g_serversTab, RGB(222,228,238), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"REALMS", g_realmsTab, RGB(255,255,255), 15, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"ABRIR PESTANA OFICIAL", g_official, RGB(222,228,238), 13, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
     RECT title = MakeRect(g_panel.left + 36, g_panel.top + 160, g_panel.right - g_panel.left - 72, 45);
     RECT body = MakeRect(title.left, title.bottom + 22, title.right, 130);
     g_join = MakeRect(title.left, body.bottom + 24, 340, 48);
-    DrawText(dc, L"REALMS  /  LISTA LOCAL", title, RGB(255,255,255), 25, true);
-    DrawText(dc,
+    DrawLabel(dc, L"REALMS  /  LISTA LOCAL", title, RGB(255,255,255), 25, true);
+    DrawLabel(dc,
         L"Esta pantalla se muestra aunque el catalogo no cargue. La lista de membresias de cada cuenta y los permisos de acceso necesitan una sesion Xbox Live valida. Usa el boton para abrir la seccion oficial de Realms.",
         body, RGB(194,204,219), 16, false, DT_LEFT | DT_TOP | DT_WORDBREAK);
     Fill(dc, g_join, RGB(54,118,206));
-    DrawText(dc, L"ABRIR REALMS EN MINECRAFT", g_join, RGB(255,255,255), 14, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawLabel(dc, L"ABRIR REALMS EN MINECRAFT", g_join, RGB(255,255,255), 14, true, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 }
 
 void Paint(HWND hwnd) {
@@ -189,11 +189,11 @@ void Paint(HWND hwnd) {
     RECT heading = MakeRect(g_panel.left + 26, g_panel.top + 18, g_panel.right - g_panel.left - 52, 36);
     RECT sub = MakeRect(g_panel.left + 28, g_panel.top + 51, g_panel.right - g_panel.left - 56, 20);
     RECT footer = MakeRect(g_panel.left + 26, g_panel.bottom - 34, g_panel.right - g_panel.left - 52, 22);
-    DrawText(buffer, L"VOID  /  BEDROCK SERVER BROWSER", heading, RGB(255,255,255), 25, true);
-    DrawText(buffer, L"FATE INJECTOR  -  WINDOWS X64  -  BEDROCK 26.71  -  CATALOGO ESTATICO",
+    DrawLabel(buffer, L"VOID  /  BEDROCK SERVER BROWSER", heading, RGB(255,255,255), 25, true);
+    DrawLabel(buffer, L"FATE INJECTOR  -  WINDOWS X64  -  BEDROCK 26.71  -  CATALOGO ESTATICO",
         sub, RGB(145,164,190), 10, true);
     if (g_realmsPage) PaintRealmsPage(buffer); else PaintServerPage(buffer);
-    DrawText(buffer, L"F8: cerrar  |  ESC: cerrar  |  Lista local: no indica disponibilidad en vivo.",
+    DrawLabel(buffer, L"F8: cerrar  |  ESC: cerrar  |  Lista local: no indica disponibilidad en vivo.",
         footer, RGB(128,146,170), 10);
     BitBlt(target, 0, 0, w, h, buffer, 0, 0, SRCCOPY);
     SelectObject(buffer, old);
