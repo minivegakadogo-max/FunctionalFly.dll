@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Mitsuaaki/nickel-client
-          ref: c25bfe3c6b4ef389f0e23656b994cb68951f6c76
+          ref: f5e45c4ecbbcee647273d42977199b6e1c32240b
           path: nickel-source
           submodules: recursive
 
@@ -75,17 +75,17 @@ jobs:
           Copy-Item -LiteralPath 'nickel-source/THIRD_PARTY_NOTICES.md' -Destination (Join-Path $stage 'THIRD_PARTY_NOTICES.md')
           $hash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant()
           $info = @(
-            'PrimeESP Bedrock ESP and X-Ray overlay build'
+            'PrimeESP Bedrock 26.71 ESP and X-Ray overlay build'
             'Binary: Nickel.Overlay.dll (Windows AMD64)'
-            'Nickel source commit: c25bfe3c6b4ef389f0e23656b994cb68951f6c76'
-            'Source: https://github.com/Mitsuaaki/nickel-client/tree/c25bfe3c6b4ef389f0e23656b994cb68951f6c76'
+            'Nickel source commit: f5e45c4ecbbcee647273d42977199b6e1c32240b'
+            'Source: https://github.com/Mitsuaaki/nickel-client/tree/f5e45c4ecbbcee647273d42977199b6e1c32240b'
             'License: GNU GPL v3.0; see LICENSE and THIRD_PARTY_NOTICES.md.'
             ('SHA256: ' + $hash)
             'ESP menu: Right Shift > Visuals > ESP; enable it to highlight nearby entities and players.'
             'ESP settings include player filtering, distance, style, colors, boxes and health display.'
             'X-Ray remains available separately under Right Shift > Visuals > Xray.'
-            'Explicit source profiles: Bedrock 1.26.62.1, 1.26.63.1 and 1.26.65.1.'
-            'Build profiles and signature resolution are documented in the pinned upstream source. Unlisted Bedrock versions remain unverified until tested in-game.'
+            'Pinned Nickel release: v3.0.0 (commit f5e45c4ecbbcee647273d42977199b6e1c32240b). Reference builds include Bedrock 1.26.70.3 and 1.26.71.1.'
+            'The upstream v3.0.0 release reports reference testing on Bedrock 1.26.70.3 and 1.26.71.1. This CI job checks the compile and offline tests, not a live game session.'
             'The DLL is the upstream Nickel overlay. Runtime loading through third-party injectors is not tested by this CI build.'
             'CI verifies PE format, Windows AMD64 architecture, compilation and offline tests only. It does not launch Minecraft.'
           )
