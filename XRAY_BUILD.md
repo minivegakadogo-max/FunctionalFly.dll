@@ -1,41 +1,45 @@
-# PrimeESP — Bedrock ESP and X-Ray DLL
+# PrimeESP — Bedrock 26.71 ESP / X-Ray DLL
 
-## What this build produces
+## Target and source
 
-The GitHub Actions workflow builds **`Nickel.Overlay.dll`**, a Windows x64 overlay from the pinned GPL-3.0 Nickel source:
+This project builds **`Nickel.Overlay.dll`** for Windows x64 from the official Nickel **v3.0.0** source, pinned to immutable commit:
 
-`c25bfe3c6b4ef389f0e23656b994cb68951f6c76`
+`f5e45c4ecbbcee647273d42977199b6e1c32240b`
 
-Source: https://github.com/Mitsuaaki/nickel-client/tree/c25bfe3c6b4ef389f0e23656b994cb68951f6c76
+Source: https://github.com/Mitsuaaki/nickel-client/tree/f5e45c4ecbbcee647273d42977199b6e1c32240b
 
-The pinned source already contains an **ESP** module in the **Visuals** category. Its settings include entity/player filtering, range, style, colors, bounding boxes and health display. The menu also contains the X-Ray module, with its editable block list.
+The upstream v3.0.0 release names Minecraft Bedrock **1.26.70.3 and 1.26.71.1** as reference builds. It reports passing 60 offline client tests and 60 launcher checks, while noting that the final combined build was not verified in a live world.
 
-This is the upstream Nickel overlay, not a newly written ESP-only DLL. Other upstream modules are included in the menu too; the ESP module is off until enabled in the menu. The separate `FlyPremium.cpp` source is not part of this artifact.
+The source includes the **ESP** module under **Visuals**. Settings include style (3D, 2D, corners, glass or skeleton), colors, range, player-only filtering, bounding boxes and health bars. X-Ray is a separate Visuals module with configurable block identifiers.
 
 ## Build artifact
+
+The GitHub Actions workflow is **Build PrimeESP DLL**. It uses a Windows runner to check source inputs, configure CMake, compile the overlay, run offline tests, verify the PE AMD64 architecture and upload **PrimeESP-Bedrock-DLL**.
 
 1. Open this repository's **Actions** tab.
 2. Select **Build PrimeESP DLL**.
 3. Open the newest successful run and download **PrimeESP-Bedrock-DLL**.
 4. Extract the ZIP. It contains `Nickel.Overlay.dll`, the upstream license/third-party notices and `BUILD-INFO.txt`.
 
-The workflow compiles the overlay with the Windows x64 Visual Studio toolchain, runs the upstream offline tests, and checks that the result is an AMD64 PE DLL. CI does not launch Minecraft, so a successful build does not prove in-game compatibility with every Bedrock version or injector.
+A successful CI run proves compilation, offline tests and PE packaging. It does not prove that the DLL loads correctly in a live 26.71 game session or through a particular third-party injector.
 
-## In-game menu
+## ESP menu
 
 - Open the Nickel menu with **Right Shift**.
 - Open **Visuals** and enable **ESP**.
-- Adjust its player-only filter, distance, style, colors, box and health options as desired.
-- The **Xray** module remains available separately under **Visuals**.
+- Choose the style, color, range and player-only options as appropriate.
+- Use only in worlds or private sessions where you have permission to use client-side visual modifications.
 
-## Compatibility notes
+X-Ray remains a separate module under **Visuals**.
 
-The source has explicit build profiles for Bedrock 1.26.62.1, 1.26.63.1 and 1.26.65.1, plus a signature-based resolver for later builds. A build that is not explicitly listed should be treated as unverified until tested locally. The resolver is designed to avoid installing game hooks when it cannot verify the required functions.
+## Fate Injector and LeviLamina
 
-Fate Injector runtime behaviour is not verified by this build pipeline. Check the upstream project documentation for supported launch methods and version-specific notes.
+The upstream release distributes `Nickel.Overlay.dll` as the overlay component. Its documentation describes standalone DLL use with an injector, but this repository's CI does **not** test Fate Injector itself. Do not treat a successful build or an injector's “Injected” message as proof that all game hooks are working.
 
-## Source and license
+This artifact is **not a LeviLamina mod**. LeviLamina uses its own version-matched loader/API; the official supported-version table currently lists client 1.26.60.5 for LeviLamina 26.60.x and does not list 1.26.71.1. Do not mix LeviLamina 26.6x dependencies into this Nickel overlay build.
 
-- Upstream source: https://github.com/Mitsuaaki/nickel-client/tree/c25bfe3c6b4ef389f0e23656b994cb68951f6c76
-- License: GNU GPL v3.0. The artifact includes `LICENSE` and `THIRD_PARTY_NOTICES.md`.
-- Build source is pinned by immutable commit SHA in `.github/workflows/build-xray-fate.yml`.
+For the upstream documented Windows launch path, use the official Nickel launcher: https://github.com/Mitsuaaki/nickel-client/releases/tag/v3.0.0
+
+## License
+
+The upstream project is GPL-3.0. The artifact includes `LICENSE` and `THIRD_PARTY_NOTICES.md`.
