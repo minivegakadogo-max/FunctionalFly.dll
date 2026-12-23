@@ -1,4 +1,4 @@
-name: Build PrimeXray DLL
+name: Build PrimeESP DLL
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: primexray-${{ github.ref }}
+  group: primeesp-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -68,32 +68,34 @@ jobs:
           if ([BitConverter]::ToUInt32($bytes, $pe) -ne 0x00004550) { throw 'Missing PE signature' }
           $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
           if ($machine -ne 0x8664) { throw ('Expected AMD64 DLL, found machine 0x{0:X4}' -f $machine) }
-          $stage = Join-Path $PWD 'dist/PrimeXray'
+          $stage = Join-Path $PWD 'dist/PrimeESP'
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item -LiteralPath $dll -Destination (Join-Path $stage 'Nickel.Overlay.dll')
           Copy-Item -LiteralPath 'nickel-source/LICENSE' -Destination (Join-Path $stage 'LICENSE')
           Copy-Item -LiteralPath 'nickel-source/THIRD_PARTY_NOTICES.md' -Destination (Join-Path $stage 'THIRD_PARTY_NOTICES.md')
           $hash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant()
           $info = @(
-            'PrimeXray Bedrock X-Ray overlay build'
+            'PrimeESP Bedrock ESP and X-Ray overlay build'
             'Binary: Nickel.Overlay.dll (Windows AMD64)'
             'Nickel source commit: c25bfe3c6b4ef389f0e23656b994cb68951f6c76'
             'Source: https://github.com/Mitsuaaki/nickel-client/tree/c25bfe3c6b4ef389f0e23656b994cb68951f6c76'
             'License: GNU GPL v3.0; see LICENSE and THIRD_PARTY_NOTICES.md.'
             ('SHA256: ' + $hash)
-            'X-Ray menu: Right Shift > Visuals > Xray; toggle the module to enable or disable it.'
+            'ESP menu: Right Shift > Visuals > ESP; enable it to highlight nearby entities and players.'
+            'ESP settings include player filtering, distance, style, colors, boxes and health display.'
+            'X-Ray remains available separately under Right Shift > Visuals > Xray.'
             'Explicit source profiles: Bedrock 1.26.62.1, 1.26.63.1 and 1.26.65.1.'
-            'Bedrock 26.66 is not an explicit hash-validated profile in this source snapshot. The signature resolver attempts adaptation and refuses hooks when it cannot verify required game functions.'
-            'The DLL has a DllMain startup worker. Fate Injector / LoadLibrary runtime injection was not tested by this CI build.'
+            'Build profiles and signature resolution are documented in the pinned upstream source. Unlisted Bedrock versions remain unverified until tested in-game.'
+            'The DLL is the upstream Nickel overlay. Runtime loading through third-party injectors is not tested by this CI build.'
             'CI verifies PE format, Windows AMD64 architecture, compilation and offline tests only. It does not launch Minecraft.'
           )
           Set-Content -LiteralPath (Join-Path $stage 'BUILD-INFO.txt') -Value $info -Encoding utf8
           Get-FileHash -LiteralPath (Join-Path $stage 'Nickel.Overlay.dll') -Algorithm SHA256
 
-      - name: Upload PrimeXray artifact
+      - name: Upload PrimeESP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PrimeXray-Bedrock-DLL
+          name: PrimeESP-Bedrock-DLL
           path: dist/PrimeXray/*
           if-no-files-found: error
           retention-days: 30
