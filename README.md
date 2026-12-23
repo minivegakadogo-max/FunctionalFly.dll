@@ -2,10 +2,10 @@
 
 This repository contains two separate experiments:
 
-- **PrimeESP / X-Ray build:** a standalone `Nickel.Overlay.dll` Windows x64 build pipeline. The upstream overlay includes the ESP and X-Ray modules under **Visuals**. See [XRAY_BUILD.md](XRAY_BUILD.md). The binary is built from the pinned GPL-3.0 Nickel source, not from the FlyPremium source.
-- **FlyPremium:** the original LeviLamina flight module described below. It is not a standalone Fate Injector DLL.
+- **PrimeESP / X-Ray build:** a Windows x64 `Nickel.Overlay.dll` built from upstream Nickel v3.0.0, pinned for the Bedrock 1.26.70.3 / 1.26.71.1 reference builds. It includes the upstream ESP and X-Ray visuals modules. See [XRAY_BUILD.md](XRAY_BUILD.md).
+- **FlyPremium:** the separate LeviLamina 26.60 client flight mod described below. It is not the PrimeESP DLL and is not a standalone Fate Injector payload.
 
-The PrimeESP build verifies compilation, Windows AMD64 PE format and offline tests. It does not launch Minecraft, so in-game support for a newly released Bedrock build still needs a local test.
+The PrimeESP build verifies compilation, offline tests and AMD64 PE packaging. It does not launch Minecraft or verify Fate Injector in a live session.
 
 ---
 
