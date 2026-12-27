@@ -10,6 +10,7 @@ on:
       - "manifest.json"
       - "build/**"
       - "build.bat"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
@@ -71,6 +72,22 @@ jobs:
           Copy-Item $dll.FullName dist/FlyPremium/FlyPremium.dll -Force
           Copy-Item manifest.json dist/FlyPremium/manifest.json -Force
 
+      - name: Capture XMake dependency failure logs
+        if: always()
+        shell: pwsh
+        run: |
+          $cache = Join-Path $env:LOCALAPPDATA ".xmake/cache/packages"
+          New-Item -ItemType Directory -Force build | Out-Null
+          $out = "build/dependency-install-logs.txt"
+          if (Test-Path $cache) {
+            $files = Get-ChildItem -Path $cache -Filter install.txt -Recurse -ErrorAction SilentlyContinue
+            foreach ($file in $files) {
+              "===== $($file.FullName) =====" | Out-File -FilePath $out -Append -Encoding utf8
+              Get-Content -Path $file.FullName -ErrorAction SilentlyContinue | Out-File -FilePath $out -Append -Encoding utf8
+            }
+          }
+          if (-not (Test-Path $out)) { "No XMake install.txt logs were generated." | Out-File -FilePath $out -Encoding utf8 }
+
       - name: Upload DLL, manifest and build log
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,4 +97,5 @@ jobs:
             dist/FlyPremium/**
             build/build.log
             build/configure.log
+            build/dependency-install-logs.txt
           if-no-files-found: warn
