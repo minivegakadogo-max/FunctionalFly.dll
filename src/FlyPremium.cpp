@@ -116,3 +116,5 @@ private:
 };
 
 LL_REGISTER_MOD(FlyPremiumMod, FlyPremiumMod::instance());
+
+// CI rebuild verification: LeviLamina 26.60 Windows x64 client target.
